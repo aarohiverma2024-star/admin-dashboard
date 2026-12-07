@@ -99,6 +99,19 @@
   }
 }
 
+@keyframes nmcRouteFlow {
+  from {
+    stroke-dashoffset: 26;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-route-flow {
+  animation: nmcRouteFlow 1.4s linear infinite;
+}
+
 .animate-page-in {
   animation: nmcFadeIn 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
