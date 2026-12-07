@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import {
   AdminSettings,
   BatteryPack,
@@ -10,9 +11,9 @@ import {
   getEffectiveStatus,
   getSimStatus,
   STATUS_HEX,
+  STATUS_META,
 } from '../utils/formatters';
 import { AlertSummary } from '../components/overview/AlertSummary';
-import { FleetAnalyticsRow } from '../components/overview/FleetAnalyticsRow';
 import { Battery3DViewer } from '../components/detail/Battery3DViewer';
 import { FleetGpsMap } from '../components/maps/FleetGpsMap';
 import { InventoryTable } from '../components/inventory/InventoryTable';
@@ -34,6 +35,15 @@ interface OverviewPageProps {
   onQuickFilterSimDue: () => void;
 }
 
+const STATUS_ORDER: BatteryStatus[] = [
+  'charging',
+  'discharging',
+  'idle',
+  'low',
+  'fault',
+  'offline',
+];
+
 export function OverviewPage({
   batteries,
   customers,
@@ -49,6 +59,7 @@ export function OverviewPage({
   onQuickFilterStatus,
   onQuickFilterSimDue,
 }: OverviewPageProps) {
+  const [rightPanelTab, setRightPanelTab] = useState<'health' | '3d'>('health');
   const [heroPackId, setHeroPackId] = useState<string>(batteries[0]?.id ?? 'NMC-0248');
 
   const counts: Record<BatteryStatus, number> = {
@@ -78,7 +89,17 @@ export function OverviewPage({
 
   const heroPack = batteries.find((b) => b.id === heroPackId) ?? batteries[0];
   const heroStatus = getEffectiveStatus(heroPack, settings.lowBatteryThresholdPct);
-  const heroQuickPacks = batteries.slice(0, 6);
+
+  const donutData = useMemo(
+    () =>
+      STATUS_ORDER.map((status) => ({
+        status,
+        name: STATUS_META[status].label,
+        value: counts[status],
+        color: STATUS_HEX[status],
+      })),
+    [counts.charging, counts.discharging, counts.idle, counts.low, counts.fault, counts.offline]
+  );
 
   const metrics = [
     {
@@ -86,62 +107,62 @@ export function OverviewPage({
       value: total,
       sub: 'Registered NMC packs',
       dot: '#356AE6',
-      valueClass: 'text-white',
+      valueClass: 'text-[#101B2D]',
       onClick: onClearFilters,
     },
     {
       label: 'Online Batteries',
       value: onlineCount,
-      sub: `${reportingPct}% reporting · ${offlineCount} offline`,
+      sub: `${reportingPct}% · ${offlineCount} offline`,
       dot: '#3B82F6',
-      valueClass: 'text-white',
+      valueClass: 'text-[#101B2D]',
       onClick: undefined,
     },
     {
-      label: 'Charging Batteries',
+      label: 'Charging',
       value: counts.charging,
-      sub: 'Positive current active',
+      sub: 'Active charge current',
       dot: '#10B981',
-      valueClass: 'text-[#34D399]',
+      valueClass: 'text-[#101B2D]',
       onClick: () => onQuickFilterStatus('charging'),
     },
     {
-      label: 'Fault Batteries',
+      label: 'Active Faults',
       value: counts.fault,
-      sub: 'Active BMS / sensor faults',
+      sub: 'BMS / sensor faults',
       dot: '#EF4444',
-      valueClass: counts.fault > 0 ? 'text-[#F87171]' : 'text-white',
+      valueClass: counts.fault > 0 ? 'text-[#DC2626]' : 'text-[#101B2D]',
       onClick: () => onQuickFilterStatus('fault'),
     },
     {
       label: 'SIM Recharge Due',
       value: simDueCount,
-      sub: `Expiring within ${settings.simWarningDays} days`,
+      sub: `Within ${settings.simWarningDays} days`,
       dot: '#F59E0B',
-      valueClass: simDueCount > 0 ? 'text-[#FBBF24]' : 'text-white',
+      valueClass: simDueCount > 0 ? 'text-[#B45309]' : 'text-[#101B2D]',
       onClick: onQuickFilterSimDue,
     },
   ];
 
   return (
-    <div className="space-y-5">
-      {/* Compact Editorial Page Header */}
+    <div className="space-y-6">
+      {/* Clean Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
-          <h1 className="text-[22px] font-semibold text-white tracking-tight leading-tight">
-            Fleet Intelligence
+          <h1 className="text-[20px] font-semibold text-[#101B2D] tracking-tight">
+            Fleet Overview
           </h1>
-          <p className="text-[13px] text-slate-400 mt-0.5">
-            Live 3D digital twin, GNSS fleet tracking &amp; Daly BMS telemetry · Illustrative demo data
+          <p className="text-[13px] text-[#536278] mt-0.5">
+            Real-time pack health, GPS locations and operational alerts · Illustrative demo data
           </p>
         </div>
-        <div className="text-[11.5px] text-slate-500 tabular-nums">
+        <div className="text-[11.5px] text-[#8492A6] tabular-nums">
           Last updated {formatDateTimeIST(lastUpdatedIso)}
         </div>
       </div>
 
-      {/* Unified Obsidian Horizontal Metric Strip */}
-      <section className="nmc-panel rounded-xl overflow-hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.06]">
+      {/* Unified Clean 5-Metric Strip */}
+      <section className="nmc-panel rounded-xl overflow-hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[#EFF2F7]">
         {metrics.map((m) => (
           <div
             key={m.label}
@@ -155,29 +176,29 @@ export function OverviewPage({
               }
             }}
             className={`px-5 py-4 transition-colors ${
-              m.onClick ? 'cursor-pointer hover:bg-white/[0.03]' : ''
+              m.onClick ? 'cursor-pointer hover:bg-[#FAFBFD]' : ''
             }`}
           >
-            <div className="flex items-center gap-2 text-[12px] font-medium text-slate-400">
+            <div className="flex items-center gap-2 text-[12px] font-medium text-[#536278]">
               <span
                 className="w-1.5 h-1.5 rounded-full shrink-0"
-                style={{ backgroundColor: m.dot, boxShadow: `0 0 8px ${m.dot}` }}
+                style={{ backgroundColor: m.dot }}
               />
               <span className="truncate">{m.label}</span>
             </div>
             <div
-              className={`mt-2 text-[30px] font-semibold tracking-tight leading-none tabular-nums ${m.valueClass}`}
+              className={`mt-2 text-[28px] font-semibold tracking-tight leading-none tabular-nums ${m.valueClass}`}
             >
               {m.value}
             </div>
-            <div className="mt-1.5 text-[11.5px] text-slate-500 truncate tabular-nums">
+            <div className="mt-1.5 text-[11.5px] text-[#8492A6] truncate tabular-nums">
               {m.sub}
             </div>
           </div>
         ))}
       </section>
 
-      {/* Single-Row Operational Health Bar */}
+      {/* Single-Row Operational Alerts */}
       <AlertSummary
         faultCount={counts.fault}
         simDueCount={simDueCount}
@@ -190,66 +211,153 @@ export function OverviewPage({
         onFilterOffline={() => onQuickFilterStatus('offline')}
       />
 
-      {/* HERO COMMAND STAGE: Side-by-Side 3D Digital Twin + Live Fleet GPS Map */}
+      {/* Simplified 2-Column Visual Stage: Fleet GPS Map + Tabbed Health / 3D Preview */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
-        {/* Left 5 cols: Live Interactive 3D Battery Pack Digital Twin */}
-        <div className="xl:col-span-5 flex flex-col gap-2.5">
-          {/* Quick Pack Selector Pills for 3D Twin */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-            {heroQuickPacks.map((p) => {
-              const st = getEffectiveStatus(p, settings.lowBatteryThresholdPct);
-              const active = p.id === heroPack.id;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setHeroPackId(p.id)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono font-medium border transition-colors whitespace-nowrap cursor-pointer ${
-                    active
-                      ? 'bg-[#356AE6]/20 border-[#356AE6] text-white'
-                      : 'bg-white/[0.03] border-white/[0.07] text-slate-400 hover:text-white hover:bg-white/[0.06]'
-                  }`}
-                >
-                  <span
-                    className="w-1.5 h-1.5 rounded-full"
-                    style={{ backgroundColor: STATUS_HEX[st] }}
-                  />
-                  {p.id}
-                </button>
-              );
-            })}
-          </div>
-
-          <Battery3DViewer
-            battery={heroPack}
-            status={heroStatus}
-            compactHero
-            onOpenFullDetails={() => onSelectBattery(heroPack.id)}
-          />
-        </div>
-
-        {/* Right 7 cols: First-Class Interactive Fleet GPS Command Map */}
         <div className="xl:col-span-7 flex flex-col">
           <FleetGpsMap
             batteries={batteries}
             lowThresholdPct={settings.lowBatteryThresholdPct}
             lastUpdatedIso={lastUpdatedIso}
             onSelectBattery={onSelectBattery}
-            heightClass="h-[378px]"
-            title="Live Fleet GPS Command Map"
+            heightClass="h-[370px]"
+            title="Fleet GPS Tracking"
           />
+        </div>
+
+        <div className="xl:col-span-5 flex flex-col">
+          <section className="nmc-panel rounded-xl overflow-hidden flex flex-col flex-1">
+            {/* Clean Switcher Header */}
+            <div className="px-5 py-3 border-b border-[#EFF2F7] flex items-center justify-between gap-2">
+              <div className="flex items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => setRightPanelTab('health')}
+                  className={`text-[13px] font-semibold pb-0.5 border-b-2 transition-colors cursor-pointer ${
+                    rightPanelTab === 'health'
+                      ? 'border-[#356AE6] text-[#101B2D]'
+                      : 'border-transparent text-[#8492A6] hover:text-[#536278]'
+                  }`}
+                >
+                  Fleet Health
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRightPanelTab('3d')}
+                  className={`text-[13px] font-semibold pb-0.5 border-b-2 transition-colors cursor-pointer ${
+                    rightPanelTab === '3d'
+                      ? 'border-[#356AE6] text-[#101B2D]'
+                      : 'border-transparent text-[#8492A6] hover:text-[#536278]'
+                  }`}
+                >
+                  3D Pack Model
+                </button>
+              </div>
+
+              {rightPanelTab === '3d' && (
+                <select
+                  aria-label="Select battery pack for 3D preview"
+                  value={heroPack.id}
+                  onChange={(e) => setHeroPackId(e.target.value)}
+                  className="h-7 px-2 rounded-md bg-[#F6F8FB] border border-[#E6EAF0] text-[11.5px] font-mono text-[#101B2D]"
+                >
+                  {batteries.slice(0, 8).map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.id} ({p.soc}%)
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+
+            {rightPanelTab === 'health' ? (
+              <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                <div className="grid grid-cols-12 items-center gap-4 my-auto">
+                  <div className="col-span-6 h-[210px] relative">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie
+                          data={donutData}
+                          dataKey="value"
+                          nameKey="name"
+                          cx="50%"
+                          cy="50%"
+                          innerRadius={62}
+                          outerRadius={84}
+                          paddingAngle={2}
+                          onClick={(entry) => onQuickFilterStatus(entry.status as BatteryStatus)}
+                          className="cursor-pointer outline-none"
+                        >
+                          {donutData.map((d) => (
+                            <Cell key={d.status} fill={d.color} stroke="#FFFFFF" strokeWidth={2} />
+                          ))}
+                        </Pie>
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: '#101B2D',
+                            border: 'none',
+                            borderRadius: '8px',
+                            fontSize: '12px',
+                            color: '#FFFFFF',
+                          }}
+                          itemStyle={{ color: '#FFFFFF' }}
+                        />
+                      </PieChart>
+                    </ResponsiveContainer>
+                    <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                      <span className="text-2xl font-semibold text-[#101B2D] tabular-nums">
+                        {total}
+                      </span>
+                      <span className="text-[11px] text-[#8492A6]">Total Packs</span>
+                    </div>
+                  </div>
+
+                  <div className="col-span-6 space-y-1.5">
+                    {donutData.map((d) => (
+                      <button
+                        key={d.status}
+                        type="button"
+                        onClick={() => onQuickFilterStatus(d.status)}
+                        className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-md hover:bg-[#F6F8FB] text-[12.5px] transition-colors cursor-pointer"
+                      >
+                        <span className="flex items-center gap-2 text-[#536278]">
+                          <span
+                            className="w-2 h-2 rounded-full shrink-0"
+                            style={{ backgroundColor: d.color }}
+                          />
+                          <span>{d.name}</span>
+                        </span>
+                        <span className="font-semibold text-[#101B2D] tabular-nums">{d.value}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-[#EFF2F7] flex items-center justify-between text-xs">
+                  <span className="text-[#8492A6]">Click any state to filter inventory</span>
+                  <button
+                    type="button"
+                    onClick={() => setRightPanelTab('3d')}
+                    className="font-medium text-[#356AE6] hover:underline cursor-pointer"
+                  >
+                    Open 3D Pack Model →
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex-1 flex flex-col">
+                <Battery3DViewer
+                  battery={heroPack}
+                  status={heroStatus}
+                  compactHero
+                  onOpenFullDetails={() => onSelectBattery(heroPack.id)}
+                />
+              </div>
+            )}
+          </section>
         </div>
       </div>
 
-      {/* Unified Obsidian Analytical Band */}
-      <FleetAnalyticsRow
-        batteries={batteries}
-        counts={counts}
-        lastUpdatedIso={lastUpdatedIso}
-        onSelectStatus={onQuickFilterStatus}
-      />
-
-      {/* Linear Obsidian Battery Inventory Preview */}
+      {/* Clean Battery Inventory Preview */}
       <InventoryTable
         batteries={batteries}
         customers={customers}
@@ -261,8 +369,8 @@ export function OverviewPage({
         onSelectBattery={onSelectBattery}
         onAssignCustomer={onAssignCustomer}
         selectedBatteryId={selectedBatteryId}
-        pageSize={8}
-        title="Battery Inventory Preview"
+        pageSize={6}
+        title="Battery Inventory"
         compactHeader
         lastUpdatedIso={lastUpdatedIso}
       />
