@@ -142,8 +142,8 @@ function createNameplateTexture(battery: BatteryPack, status: BatteryStatus): TH
   ctx.fillText(battery.id, 52, 68);
 
   ctx.fillStyle = '#94A3B8';
-  ctx.font = '500 20px Inter, sans-serif';
-  ctx.fillText(`NMC FLEET · ${battery.nickname.toUpperCase()}`, 52, 98);
+  ctx.font = '500 18px Inter, sans-serif';
+  ctx.fillText(`NMC BATTERY PACK · ${battery.nickname.toUpperCase()}`, 52, 98);
 
   // Divider
   ctx.fillStyle = 'rgba(255,255,255,0.1)';

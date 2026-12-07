@@ -87,7 +87,9 @@ export function Topbar({
         </button>
 
         <div className="flex items-center gap-1.5 text-[13px] min-w-0">
-          <span className="text-[#8492A6] hidden sm:inline">NMC Fleet</span>
+          <span className="text-[#8492A6] hidden sm:inline truncate">
+            NMC Battery Pack Monitoring
+          </span>
           <ChevronRight className="w-3.5 h-3.5 text-[#CBD5E1] hidden sm:inline shrink-0" />
           <span className="font-semibold text-[#101B2D] truncate">{routeInfo.title}</span>
         </div>

@@ -64,11 +64,13 @@ export function Sidebar({
             <Zap className="w-4 h-4 text-white" strokeWidth={2.2} />
           </div>
           {!isCompact && (
-            <div className="flex items-baseline gap-1.5 min-w-0">
-              <span className="text-[13.5px] font-semibold text-white tracking-tight truncate">
-                NMC Fleet
-              </span>
-              <span className="text-[10.5px] font-medium text-slate-500">Admin</span>
+            <div className="min-w-0 leading-tight">
+              <div className="text-[12.5px] font-semibold text-white tracking-tight truncate">
+                NMC Battery Pack
+              </div>
+              <div className="text-[10.5px] font-medium text-slate-400 truncate">
+                Monitoring Admin
+              </div>
             </div>
           )}
         </div>
