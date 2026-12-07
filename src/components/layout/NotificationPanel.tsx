@@ -28,7 +28,7 @@ export function NotificationPanel({
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       <div className="fixed inset-0 bg-[#0D1626]/20" onClick={onClose} />
-      <div className="relative z-10 mt-16 mr-3 sm:mr-6 w-[360px] max-w-[calc(100vw-24px)] max-h-[75vh] bg-white border border-[#E4E9F1] rounded-xl shadow-xl flex flex-col overflow-hidden h-fit">
+      <div className="animate-popover-in relative z-10 mt-14 mr-3 sm:mr-6 w-[360px] max-w-[calc(100vw-24px)] max-h-[75vh] bg-white border border-[#E6EAF0] rounded-xl shadow-xl flex flex-col overflow-hidden h-fit">
         {/* Header */}
         <div className="px-4 py-3 border-b border-[#E4E9F1] flex items-center justify-between">
           <div className="flex items-center gap-2">

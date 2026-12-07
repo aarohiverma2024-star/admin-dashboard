@@ -82,47 +82,47 @@ export function TelemetryPage({
 
   return (
     <div className="space-y-5">
-      {/* Fleet Telemetry Summary Row */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white border border-[#E4E9F1] rounded-xl p-4">
-          <div className="flex items-center justify-between text-xs text-[#5B6B82]">
+      {/* Unified Telemetry Metric Strip */}
+      <section className="bg-white border border-[#E6EAF0] rounded-xl overflow-hidden grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#EFF2F7]">
+        <div className="px-5 py-4">
+          <div className="flex items-center gap-2 text-[12px] font-medium text-[#536278]">
+            <Battery className="w-3.5 h-3.5 text-[#356AE6]" />
             <span>Fleet Avg SOC (Online Packs)</span>
-            <Battery className="w-4 h-4 text-[#356AE6]" />
           </div>
-          <div className="text-2xl font-bold text-[#172338] mt-2 tabular-nums">
+          <div className="text-[26px] font-semibold text-[#101B2D] mt-1.5 leading-none tabular-nums">
             {avgSoc}%
           </div>
-          <div className="text-[11px] text-[#8795A8] mt-2 tabular-nums">
-            Last updated: {formatDateTimeIST(lastUpdatedIso)}
+          <div className="text-[11px] text-[#8492A6] mt-1.5 tabular-nums">
+            Updated {formatDateTimeIST(lastUpdatedIso)}
           </div>
         </div>
 
-        <div className="bg-white border border-[#E4E9F1] rounded-xl p-4">
-          <div className="flex items-center justify-between text-xs text-[#5B6B82]">
+        <div className="px-5 py-4">
+          <div className="flex items-center gap-2 text-[12px] font-medium text-[#536278]">
+            <Zap className="w-3.5 h-3.5 text-[#F59E0B]" />
             <span>Avg Terminal Voltage (Daly BMS)</span>
-            <Zap className="w-4 h-4 text-amber-500" />
           </div>
-          <div className="text-2xl font-bold text-[#172338] mt-2 tabular-nums">
+          <div className="text-[26px] font-semibold text-[#101B2D] mt-1.5 leading-none tabular-nums">
             {formatVoltage(avgVoltage)}
           </div>
-          <div className="text-[11px] text-[#8795A8] mt-2 tabular-nums">
-            Last updated: {formatDateTimeIST(lastUpdatedIso)}
+          <div className="text-[11px] text-[#8492A6] mt-1.5 tabular-nums">
+            Updated {formatDateTimeIST(lastUpdatedIso)}
           </div>
         </div>
 
-        <div className="bg-white border border-[#E4E9F1] rounded-xl p-4">
-          <div className="flex items-center justify-between text-xs text-[#5B6B82]">
+        <div className="px-5 py-4">
+          <div className="flex items-center gap-2 text-[12px] font-medium text-[#536278]">
+            <Activity className="w-3.5 h-3.5 text-[#10B981]" />
             <span>Aggregate Fleet Current</span>
-            <Activity className="w-4 h-4 text-emerald-600" />
           </div>
-          <div className="text-2xl font-bold text-[#172338] mt-2 tabular-nums">
+          <div className="text-[26px] font-semibold text-[#101B2D] mt-1.5 leading-none tabular-nums">
             {formatCurrent(netCurrent)}
           </div>
-          <div className="text-[11px] text-[#8795A8] mt-2 tabular-nums">
-            Last updated: {formatDateTimeIST(lastUpdatedIso)}
+          <div className="text-[11px] text-[#8492A6] mt-1.5 tabular-nums">
+            Updated {formatDateTimeIST(lastUpdatedIso)}
           </div>
         </div>
-      </div>
+      </section>
 
       {/* SOC Distribution Chart */}
       <div className="bg-white border border-[#E4E9F1] rounded-xl p-4">

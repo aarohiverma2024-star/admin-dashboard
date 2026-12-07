@@ -56,30 +56,45 @@ export function SimManagementPage({
         </div>
       </div>
 
-      {/* Summary Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white border border-[#E4E9F1] rounded-xl p-4">
-          <div className="text-xs text-[#5B6B82]">Active SIMs (&gt;{simWarningDays}d remaining)</div>
-          <div className="text-2xl font-bold text-emerald-700 mt-1 tabular-nums">{stats.active}</div>
-          <div className="text-[11px] text-[#8795A8] mt-1 tabular-nums">
-            Last updated: {formatDateTimeIST(lastUpdatedIso)}
+      {/* Unified SIM Metric Strip */}
+      <section className="bg-white border border-[#E6EAF0] rounded-xl overflow-hidden grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#EFF2F7]">
+        <div className="px-5 py-4">
+          <div className="flex items-center gap-2 text-[12px] font-medium text-[#536278]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+            <span>Active SIMs (&gt;{simWarningDays}d remaining)</span>
+          </div>
+          <div className="text-[26px] font-semibold text-[#101B2D] mt-1.5 leading-none tabular-nums">
+            {stats.active}
+          </div>
+          <div className="text-[11px] text-[#8492A6] mt-1.5 tabular-nums">
+            Updated {formatDateTimeIST(lastUpdatedIso)}
           </div>
         </div>
-        <div className="bg-white border border-[#E4E9F1] rounded-xl p-4">
-          <div className="text-xs text-[#5B6B82]">Recharge Due (≤{simWarningDays} days)</div>
-          <div className="text-2xl font-bold text-amber-700 mt-1 tabular-nums">{stats.dueSoon}</div>
-          <div className="text-[11px] text-[#8795A8] mt-1 tabular-nums">
-            Last updated: {formatDateTimeIST(lastUpdatedIso)}
+        <div className="px-5 py-4">
+          <div className="flex items-center gap-2 text-[12px] font-medium text-[#536278]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B]" />
+            <span>Recharge Due (≤{simWarningDays} days)</span>
+          </div>
+          <div className="text-[26px] font-semibold text-[#B45309] mt-1.5 leading-none tabular-nums">
+            {stats.dueSoon}
+          </div>
+          <div className="text-[11px] text-[#8492A6] mt-1.5 tabular-nums">
+            Updated {formatDateTimeIST(lastUpdatedIso)}
           </div>
         </div>
-        <div className="bg-white border border-[#E4E9F1] rounded-xl p-4">
-          <div className="text-xs text-[#5B6B82]">Expired SIMs</div>
-          <div className="text-2xl font-bold text-red-700 mt-1 tabular-nums">{stats.expired}</div>
-          <div className="text-[11px] text-[#8795A8] mt-1 tabular-nums">
-            Last updated: {formatDateTimeIST(lastUpdatedIso)}
+        <div className="px-5 py-4">
+          <div className="flex items-center gap-2 text-[12px] font-medium text-[#536278]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#EF4444]" />
+            <span>Expired SIMs</span>
+          </div>
+          <div className="text-[26px] font-semibold text-[#DC2626] mt-1.5 leading-none tabular-nums">
+            {stats.expired}
+          </div>
+          <div className="text-[11px] text-[#8492A6] mt-1.5 tabular-nums">
+            Updated {formatDateTimeIST(lastUpdatedIso)}
           </div>
         </div>
-      </div>
+      </section>
 
       {/* SIM Table */}
       <section className="bg-white border border-[#E4E9F1] rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.04)] overflow-hidden">

@@ -33,48 +33,48 @@ export function FleetGpsPage({
 
   return (
     <div className="space-y-5">
-      {/* Top GPS Status Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white border border-[#E4E9F1] rounded-xl p-4">
-          <div className="flex items-center justify-between text-xs text-[#5B6B82]">
+      {/* Unified GPS Metric Strip */}
+      <section className="bg-white border border-[#E6EAF0] rounded-xl overflow-hidden grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#EFF2F7]">
+        <div className="px-5 py-4">
+          <div className="flex items-center gap-2 text-[12px] font-medium text-[#536278]">
+            <Radio className="w-3.5 h-3.5 text-[#10B981]" />
             <span>Active GNSS Reporting (Demo)</span>
-            <Radio className="w-4 h-4 text-[#10B981]" />
           </div>
-          <div className="text-2xl font-bold text-[#101B2D] mt-1.5 tabular-nums">
+          <div className="text-[26px] font-semibold text-[#101B2D] mt-1.5 leading-none tabular-nums">
             {liveFixCount}{' '}
-            <span className="text-xs font-medium text-[#5B6B82]">/ {batteries.length} packs</span>
+            <span className="text-xs font-normal text-[#8492A6]">/ {batteries.length} packs</span>
           </div>
-          <div className="text-[11px] text-[#8795A8] mt-1.5 tabular-nums">
-            1-min interval while awake · Last updated {formatDateTimeIST(lastUpdatedIso)}
+          <div className="text-[11px] text-[#8492A6] mt-1.5 tabular-nums">
+            1-min interval while awake · {formatDateTimeIST(lastUpdatedIso)}
           </div>
         </div>
 
-        <div className="bg-white border border-[#E4E9F1] rounded-xl p-4">
-          <div className="flex items-center justify-between text-xs text-[#5B6B82]">
+        <div className="px-5 py-4">
+          <div className="flex items-center gap-2 text-[12px] font-medium text-[#536278]">
+            <WifiOff className="w-3.5 h-3.5 text-[#64748B]" />
             <span>Offline / Last-Known Only</span>
-            <WifiOff className="w-4 h-4 text-[#64748B]" />
           </div>
-          <div className="text-2xl font-bold text-[#64748B] mt-1.5 tabular-nums">
+          <div className="text-[26px] font-semibold text-[#64748B] mt-1.5 leading-none tabular-nums">
             {staleFixCount}
           </div>
-          <div className="text-[11px] text-[#8795A8] mt-1.5">
-            No report ≥10 min · Stale positions clearly distinguished
+          <div className="text-[11px] text-[#8492A6] mt-1.5">
+            No report ≥10 min · Stale positions clearly marked
           </div>
         </div>
 
-        <div className="bg-white border border-[#E4E9F1] rounded-xl p-4">
-          <div className="flex items-center justify-between text-xs text-[#5B6B82]">
-            <span>Active Operating Cities</span>
-            <MapPin className="w-4 h-4 text-[#356AE6]" />
+        <div className="px-5 py-4">
+          <div className="flex items-center gap-2 text-[12px] font-medium text-[#536278]">
+            <MapPin className="w-3.5 h-3.5 text-[#356AE6]" />
+            <span>Operating Hubs</span>
           </div>
-          <div className="text-2xl font-bold text-[#101B2D] mt-1.5 tabular-nums">
+          <div className="text-[26px] font-semibold text-[#101B2D] mt-1.5 leading-none tabular-nums">
             {citySummary.length}
           </div>
-          <div className="text-[11px] text-[#8795A8] mt-1.5 truncate">
-            {citySummary.map(([c]) => c).join(', ')}
+          <div className="text-[11px] text-[#8492A6] mt-1.5 truncate">
+            {citySummary.map(([c]) => c).join(' · ')}
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Main Full-Height Fleet GPS Map */}
       <FleetGpsMap
