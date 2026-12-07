@@ -135,8 +135,8 @@ function generateChargeHistory(
   rawStatus: BatteryPack['rawStatus']
 ): ChargePoint[] {
   const points: ChargePoint[] = [];
-  const baseVoltage = 46.8 + (currentSoc / 100) * 7.8;
-  // 18 samples over the past ~6 hours in 20-min steps (IST)
+  // Realistic 60V 16S NMC pack voltage curve (51.2V empty -> 66.8V full)
+  const baseVoltage = 52.0 + (currentSoc / 100) * 13.6;
   const startHour = 8;
   const startMin = 40;
 
@@ -150,49 +150,45 @@ function generateChargeHistory(
     let voltageOffset = 0;
 
     if (rawStatus === 'charging') {
-      // Transition from idle/discharging into steady CC/CV charge
       if (i < 5) {
         current = -8.5 + i * 1.4 + noise * 2;
-        voltageOffset = -0.9 + i * 0.12;
+        voltageOffset = -1.1 + i * 0.16;
       } else {
         const taper = i > 13 ? (i - 13) * 1.8 : 0;
         current = Math.max(4.2, 18.6 - taper + noise * 1.4);
-        voltageOffset = 0.6 + (i - 5) * 0.14;
+        voltageOffset = 0.8 + (i - 5) * 0.18;
       }
     } else if (rawStatus === 'discharging') {
-      // Earlier charge session, then active discharging
       if (i < 6) {
         current = 14.5 - i * 0.8 + noise;
-        voltageOffset = 1.2 - i * 0.08;
+        voltageOffset = 1.4 - i * 0.1;
       } else if (i < 9) {
         current = 0.0;
         voltageOffset = 0.2;
       } else {
         current = -(12 + seeded(seed + i * 13) * 14);
-        voltageOffset = -0.7 - (i - 9) * 0.11;
+        voltageOffset = -0.9 - (i - 9) * 0.14;
       }
     } else if (rawStatus === 'fault') {
       if (i < 12) {
         current = 15.2 + noise * 1.5;
-        voltageOffset = 0.7;
+        voltageOffset = 0.9;
       } else {
-        // BMS cut-off after fault
         current = 0.0;
-        voltageOffset = -1.4;
+        voltageOffset = -1.6;
       }
     } else if (rawStatus === 'idle') {
       if (i < 8) {
         current = 13.0 - i * 1.1 + noise;
-        voltageOffset = 0.8 - i * 0.06;
+        voltageOffset = 1.0 - i * 0.08;
       } else {
         current = 0.0;
         voltageOffset = 0.0;
       }
     } else {
-      // offline — last-known curve before telemetry stopped
       if (i < 10) {
         current = -(9 + seeded(seed + i * 5) * 8);
-        voltageOffset = -0.4;
+        voltageOffset = -0.5;
       } else {
         current = 0.0;
         voltageOffset = -0.2;
@@ -200,7 +196,7 @@ function generateChargeHistory(
     }
 
     const terminalVoltage = Number(
-      Math.max(44.2, Math.min(58.4, baseVoltage + voltageOffset + noise * 0.35)).toFixed(1)
+      Math.max(49.6, Math.min(67.2, baseVoltage + voltageOffset + noise * 0.35)).toFixed(1)
     );
 
     points.push({
@@ -246,7 +242,7 @@ const HERO_PACKS: HeroSpec[] = [
     nickname: 'Pack Alpha-48',
     rawStatus: 'charging',
     soc: 78,
-    terminalVoltage: 54.6,
+    terminalVoltage: 64.2, // 60V 16S NMC under charge
     current: 18.4,
     customerIdx: 0,
     hubIdx: 0,
@@ -258,7 +254,7 @@ const HERO_PACKS: HeroSpec[] = [
     nickname: 'Pack Delta-86',
     rawStatus: 'fault',
     soc: 41,
-    terminalVoltage: 49.2,
+    terminalVoltage: 57.4,
     current: 0.0,
     customerIdx: 1,
     hubIdx: 1,
@@ -272,11 +268,11 @@ const HERO_PACKS: HeroSpec[] = [
     nickname: 'Pack Sigma-12',
     rawStatus: 'discharging',
     soc: 14,
-    terminalVoltage: 47.8,
+    terminalVoltage: 53.2,
     current: -9.6,
     customerIdx: 2,
     hubIdx: 2,
-    simDaysRemaining: 4, // SIM recharge due within 7 days (#1 of 9)
+    simDaysRemaining: 4,
     lastSeenMinsAgo: 1,
   },
   {
@@ -284,7 +280,7 @@ const HERO_PACKS: HeroSpec[] = [
     nickname: 'Pack Orion-04',
     rawStatus: 'discharging',
     soc: 64,
-    terminalVoltage: 51.4,
+    terminalVoltage: 60.4,
     current: -24.2,
     customerIdx: 3,
     hubIdx: 3,
@@ -296,9 +292,9 @@ const HERO_PACKS: HeroSpec[] = [
     nickname: 'Pack Vega-97',
     rawStatus: 'idle',
     soc: 88,
-    terminalVoltage: 53.2,
+    terminalVoltage: 64.8,
     current: 0.0,
-    customerIdx: null, // Unassigned so admin can test Assign Customer immediately
+    customerIdx: null,
     hubIdx: 4,
     simDaysRemaining: 51,
     lastSeenMinsAgo: 3,
@@ -308,11 +304,11 @@ const HERO_PACKS: HeroSpec[] = [
     nickname: 'Pack Nova-53',
     rawStatus: 'offline',
     soc: 52,
-    terminalVoltage: 50.8,
+    terminalVoltage: 59.1,
     current: 0.0,
     customerIdx: 5,
     hubIdx: 5,
-    simDaysRemaining: 2, // SIM recharge due within 7 days (#2 of 9)
+    simDaysRemaining: 2,
     lastSeenMinsAgo: 42,
   },
   {
@@ -320,7 +316,7 @@ const HERO_PACKS: HeroSpec[] = [
     nickname: 'Pack Pulse-61',
     rawStatus: 'charging',
     soc: 62,
-    terminalVoltage: 54.1,
+    terminalVoltage: 62.8,
     current: 16.8,
     customerIdx: 6,
     hubIdx: 6,
@@ -332,7 +328,7 @@ const HERO_PACKS: HeroSpec[] = [
     nickname: 'Pack Terra-89',
     rawStatus: 'discharging',
     soc: 55,
-    terminalVoltage: 51.0,
+    terminalVoltage: 59.4,
     current: -19.5,
     customerIdx: 7,
     hubIdx: 7,
@@ -353,6 +349,10 @@ function buildBatteryPack(spec: HeroSpec, seed: number): BatteryPack {
   const estDist = Number(((lastTripDist * estShare) / 100).toFixed(1));
   const gnssDist = Number((lastTripDist - estDist).toFixed(1));
   const lifetimeKm = Number((1850 + seeded(seed + 7) * 14200).toFixed(1));
+  const lifetimeEstShare = Number((5 + seeded(seed + 21) * 14).toFixed(1));
+  const lifetimeEstKm = Number(((lifetimeKm * lifetimeEstShare) / 100).toFixed(1));
+  const lifetimeGnssKm = Number((lifetimeKm - lifetimeEstKm).toFixed(1));
+  const capacityAh: 40 | 45 = seed % 2 === 0 ? 45 : 40;
 
   const carriers: BatteryPack['sim']['carrier'][] = ['Airtel IoT', 'Jio IoT', 'Vi Business M2M'];
   const carrier = carriers[seed % carriers.length];
@@ -373,6 +373,7 @@ function buildBatteryPack(spec: HeroSpec, seed: number): BatteryPack {
   return {
     id: spec.id,
     nickname: spec.nickname,
+    capacityAh,
     customerId: customer?.id ?? null,
     customerName: customer?.name ?? null,
     customerEmail: customer?.email ?? null,
@@ -405,6 +406,9 @@ function buildBatteryPack(spec: HeroSpec, seed: number): BatteryPack {
       estimatedDistanceKm: estDist,
       estimatedSharePct: estShare,
       lifetimeOdometerKm: lifetimeKm,
+      lifetimeGnssKm,
+      lifetimeEstimatedKm: lifetimeEstKm,
+      lifetimeEstimatedSharePct: lifetimeEstShare,
       calibrationKWhPerKm: Number((29.5 + seeded(seed + 15) * 6.8).toFixed(1)),
       lastCalibrationIso: addDays(DEMO_REFERENCE_NOW_ISO, -Math.floor(2 + seeded(seed + 16) * 5)),
     },
@@ -502,11 +506,11 @@ export function generateInitialFleet(): BatteryPack[] {
 
       if (q.rawStatus === 'charging') {
         soc = 26 + Math.floor(seeded(seed + 1) * 68);
-        terminalVoltage = Number((51.4 + (soc / 100) * 5.2).toFixed(1));
+        terminalVoltage = Number((56.8 + (soc / 100) * 9.8).toFixed(1));
         current = Number((12.4 + seeded(seed + 2) * 9.2).toFixed(1));
       } else if (q.rawStatus === 'fault') {
         soc = 28 + Math.floor(seeded(seed + 1) * 48);
-        terminalVoltage = Number((48.2 + (soc / 100) * 3.8).toFixed(1));
+        terminalVoltage = Number((54.0 + (soc / 100) * 8.2).toFixed(1));
         current = 0.0;
         const fm = faultMessages[faultMsgCursor % faultMessages.length];
         faultCode = fm.code;
@@ -514,21 +518,20 @@ export function generateInitialFleet(): BatteryPack[] {
         faultMsgCursor++;
       } else if (q.rawStatus === 'offline') {
         soc = 25 + Math.floor(seeded(seed + 1) * 65);
-        terminalVoltage = Number((49.0 + (soc / 100) * 4.5).toFixed(1));
+        terminalVoltage = Number((54.6 + (soc / 100) * 9.2).toFixed(1));
         current = 0.0;
-        lastSeenMinsAgo = 18 + Math.floor(seeded(seed + 2) * 340); // >= 10 mins offline rule
+        lastSeenMinsAgo = 18 + Math.floor(seeded(seed + 2) * 340);
       } else if (q.isLow) {
-        soc = 8 + Math.floor(seeded(seed + 1) * 11); // 8% to 18% (<20%)
-        terminalVoltage = Number((46.4 + (soc / 100) * 3.2).toFixed(1));
+        soc = 8 + Math.floor(seeded(seed + 1) * 11);
+        terminalVoltage = Number((51.2 + (soc / 100) * 8.5).toFixed(1));
         current = Number((-(6.2 + seeded(seed + 2) * 10.5)).toFixed(1));
       } else if (q.rawStatus === 'discharging') {
         soc = 24 + Math.floor(seeded(seed + 1) * 70);
-        terminalVoltage = Number((49.2 + (soc / 100) * 5.0).toFixed(1));
+        terminalVoltage = Number((54.2 + (soc / 100) * 10.0).toFixed(1));
         current = Number((-(10.5 + seeded(seed + 2) * 18.0)).toFixed(1));
       } else {
-        // idle
         soc = 35 + Math.floor(seeded(seed + 1) * 60);
-        terminalVoltage = Number((50.2 + (soc / 100) * 4.4).toFixed(1));
+        terminalVoltage = Number((55.4 + (soc / 100) * 10.4).toFixed(1));
         current = 0.0;
       }
 

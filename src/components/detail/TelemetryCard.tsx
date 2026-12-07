@@ -4,7 +4,6 @@ import {
   formatDateTimeIST,
   formatVoltage,
   STATUS_HEX,
-  STATUS_META,
 } from '../../utils/formatters';
 
 interface TelemetryCardProps {
@@ -20,14 +19,14 @@ export function TelemetryCard({ battery, status }: TelemetryCardProps) {
       ? 'Charging (+)'
       : battery.current < 0
       ? 'Discharging (−)'
-      : 'No load (0 A)';
+      : 'Idle (0 A)';
 
   return (
     <div className="space-y-2.5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8492A6]">
-            Daly BMS Telemetry
+            Daly BMS Key Values · 60V 16S {battery.capacityAh}Ah
           </span>
           {isOffline && (
             <span className="px-1.5 py-0.5 rounded bg-slate-200/80 text-[#536278] text-[10px] font-medium">
@@ -36,19 +35,18 @@ export function TelemetryCard({ battery, status }: TelemetryCardProps) {
           )}
         </div>
         <span className="text-[11px] text-[#8492A6] tabular-nums">
-          Updated {formatDateTimeIST(battery.lastUpdatedIso)}
+          Last updated {formatDateTimeIST(battery.lastUpdatedIso)}
         </span>
       </div>
 
-      {/* Unified 4-metric strip (Linear / Stripe style) */}
+      {/* Exact 4 Key Values per Official Spec Section 6: Battery %, Terminal Voltage, Current, Last Charge Time */}
       <div
         className={`bg-white border border-[#E6EAF0] rounded-xl overflow-hidden grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#EFF2F7] ${
           isOffline ? 'opacity-65' : ''
         }`}
       >
-        {/* SOC */}
         <div className="px-4 py-3.5">
-          <div className="text-[11px] font-medium text-[#8492A6]">Battery SOC</div>
+          <div className="text-[11px] font-medium text-[#8492A6]">Battery %</div>
           <div className="text-[22px] font-semibold text-[#101B2D] mt-1 leading-none tabular-nums">
             {battery.soc}%
           </div>
@@ -63,10 +61,9 @@ export function TelemetryCard({ battery, status }: TelemetryCardProps) {
           </div>
         </div>
 
-        {/* Terminal Voltage */}
         <div
           className="px-4 py-3.5"
-          title="Pack terminal voltage from Daly BMS (differs from resting voltage under load/charge)"
+          title="Pack terminal voltage from Daly BMS (differs from resting voltage during charge/discharge)"
         >
           <div className="text-[11px] font-medium text-[#8492A6]">Terminal Voltage</div>
           <div className="text-[22px] font-semibold text-[#101B2D] mt-1 leading-none tabular-nums">
@@ -75,9 +72,8 @@ export function TelemetryCard({ battery, status }: TelemetryCardProps) {
           <div className="text-[11px] text-[#8492A6] mt-1.5 truncate">Daly BMS under load</div>
         </div>
 
-        {/* Pack Current */}
         <div className="px-4 py-3.5">
-          <div className="text-[11px] font-medium text-[#8492A6]">Pack Current</div>
+          <div className="text-[11px] font-medium text-[#8492A6]">Current</div>
           <div
             className={`text-[22px] font-semibold mt-1 leading-none tabular-nums ${
               isOffline
@@ -94,20 +90,13 @@ export function TelemetryCard({ battery, status }: TelemetryCardProps) {
           <div className="text-[11px] text-[#8492A6] mt-1.5 truncate">{currentDirection}</div>
         </div>
 
-        {/* State & Temp */}
         <div className="px-4 py-3.5">
-          <div className="text-[11px] font-medium text-[#8492A6]">Pack State</div>
-          <div className="flex items-center gap-1.5 mt-1.5">
-            <span
-              className="w-2 h-2 rounded-full shrink-0"
-              style={{ backgroundColor: STATUS_HEX[status] }}
-            />
-            <span className="text-[15px] font-semibold text-[#101B2D] truncate">
-              {STATUS_META[status].label}
-            </span>
+          <div className="text-[11px] font-medium text-[#8492A6]">Last Charge Time</div>
+          <div className="text-[13.5px] font-semibold text-[#101B2D] mt-1.5 leading-snug tabular-nums">
+            {formatDateTimeIST(battery.lastChargeSession.endTimeIso)}
           </div>
-          <div className="text-[11px] text-[#8492A6] mt-1.5 tabular-nums">
-            Pack temp {battery.packTempC.toFixed(1)} °C
+          <div className="text-[11px] text-[#8492A6] mt-1 tabular-nums">
+            {battery.lastChargeSession.durationMins} min · +{battery.lastChargeSession.energyAddedKwh} kWh
           </div>
         </div>
       </div>

@@ -153,7 +153,7 @@ export function OverviewPage({
             Fleet Overview
           </h1>
           <p className="text-[13px] text-[#536278] mt-0.5">
-            Real-time pack health, GPS locations and operational alerts · Illustrative demo data
+            60V 16S NMC packs (40Ah &amp; 45Ah · 21700 cells · 200-pack scope) · Illustrative demo data
           </p>
         </div>
         <div className="text-[11.5px] text-[#8492A6] tabular-nums">

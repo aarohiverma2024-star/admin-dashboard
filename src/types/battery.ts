@@ -55,6 +55,9 @@ export interface OdometerData {
   estimatedDistanceKm: number;
   estimatedSharePct: number;
   lifetimeOdometerKm: number;
+  lifetimeGnssKm: number;
+  lifetimeEstimatedKm: number;
+  lifetimeEstimatedSharePct: number;
   calibrationKWhPerKm: number;
   lastCalibrationIso: string;
 }
@@ -95,6 +98,7 @@ export interface BatteryEvent {
 export interface BatteryPack {
   id: string;
   nickname: string;
+  capacityAh: 40 | 45; // 60V 16S 21700 NMC pack variant
   customerId: string | null;
   customerName: string | null;
   customerEmail: string | null;
