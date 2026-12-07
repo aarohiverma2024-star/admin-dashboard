@@ -15,6 +15,12 @@ export const DEFAULT_ADMIN_SETTINGS: AdminSettings = {
   simWarningDays: 7,
   offlineTimeoutMins: 10,
   stationarySpeedThresholdKmh: 1.5,
+  notifications: {
+    bmsFaultEmail: true,
+    simExpiryEmail: true,
+    offlineAlertEmail: false,
+    lowSocInApp: true,
+  },
 };
 
 export const INITIAL_CUSTOMERS: CustomerAccount[] = [

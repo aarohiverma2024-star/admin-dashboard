@@ -5,25 +5,25 @@
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-canvas: #F5F7FA;
+  --color-canvas: #F4F6FA;
   --color-surface: #FFFFFF;
-  --color-navy-950: #0D1626;
-  --color-navy-900: #131F34;
-  --color-navy-800: #1B2A44;
-  --color-navy-700: #243656;
-  --color-ink-primary: #172338;
+  --color-navy-950: #0B1324;
+  --color-navy-900: #101B2D;
+  --color-navy-800: #182742;
+  --color-navy-700: #223558;
+  --color-ink-primary: #101B2D;
   --color-ink-secondary: #5B6B82;
   --color-ink-muted: #8795A8;
   --color-brand: #356AE6;
   --color-brand-hover: #2958C7;
   --color-border-subtle: #E4E9F1;
 
-  --color-status-charging: #16A34A;
-  --color-status-discharging: #356AE6;
-  --color-status-idle: #64748B;
-  --color-status-low: #D97706;
-  --color-status-fault: #DC2626;
-  --color-status-offline: #475569;
+  --color-status-charging: #10B981;
+  --color-status-discharging: #3B82F6;
+  --color-status-idle: #94A3B8;
+  --color-status-low: #F59E0B;
+  --color-status-fault: #EF4444;
+  --color-status-offline: #64748B;
 }
 
 @layer base {

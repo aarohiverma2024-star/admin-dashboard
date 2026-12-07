@@ -94,6 +94,15 @@ export function formatKm(km: number): string {
   return `${km.toLocaleString('en-IN', { maximumFractionDigits: 1 })} km`;
 }
 
+export const STATUS_HEX: Record<BatteryStatus, string> = {
+  charging: '#10B981',
+  discharging: '#3B82F6',
+  idle: '#94A3B8',
+  low: '#F59E0B',
+  fault: '#EF4444',
+  offline: '#64748B',
+};
+
 export const STATUS_META: Record<
   BatteryStatus,
   {

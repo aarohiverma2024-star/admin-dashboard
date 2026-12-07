@@ -20,12 +20,15 @@ export type EventType =
   | 'sim_warning'
   | 'assignment_changed';
 
+export type UserRole = 'owner' | 'admin' | 'customer';
+
 export type NavRoute =
   | 'overview'
   | 'inventory'
   | 'customers'
-  | 'alerts'
+  | 'fleet-gps'
   | 'telemetry'
+  | 'alerts'
   | 'event-log'
   | 'sim-management'
   | 'settings';
@@ -133,10 +136,16 @@ export interface AssignmentAuditEntry {
 }
 
 export interface AdminSettings {
-  lowBatteryThresholdPct: number; // default 20%
+  lowBatteryThresholdPct: number; // default 20% (configurable — pending client confirmation)
   simWarningDays: number; // default 7 days
   offlineTimeoutMins: number; // fixed spec rule: 10 mins
   stationarySpeedThresholdKmh: number; // 1.5 km/h
+  notifications: {
+    bmsFaultEmail: boolean;
+    simExpiryEmail: boolean;
+    offlineAlertEmail: boolean;
+    lowSocInApp: boolean;
+  };
 }
 
 export interface AlertItem {

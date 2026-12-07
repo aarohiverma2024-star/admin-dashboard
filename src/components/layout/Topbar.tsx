@@ -27,9 +27,10 @@ interface TopbarProps {
 }
 
 const ROUTE_TITLES: Record<NavRoute, { title: string; breadcrumb: string }> = {
-  overview: { title: 'Battery Overview', breadcrumb: 'Overview' },
+  overview: { title: 'Fleet Overview', breadcrumb: 'Overview' },
   inventory: { title: 'Battery Inventory', breadcrumb: 'Inventory' },
   customers: { title: 'Customers', breadcrumb: 'Customers' },
+  'fleet-gps': { title: 'Fleet GPS Tracking', breadcrumb: 'Fleet GPS' },
   alerts: { title: 'Operational Alerts', breadcrumb: 'Alerts' },
   telemetry: { title: 'Fleet Telemetry', breadcrumb: 'Telemetry' },
   'event-log': { title: 'Event Log', breadcrumb: 'Event Log' },

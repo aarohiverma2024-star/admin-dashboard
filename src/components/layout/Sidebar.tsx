@@ -7,6 +7,7 @@ import {
   Cpu,
   FileText,
   LayoutDashboard,
+  MapPin,
   Settings,
   Smartphone,
   Users,
@@ -31,13 +32,14 @@ const NAV_ITEMS: Array<{
   icon: typeof LayoutDashboard;
   section: 'core' | 'operations' | 'system';
 }> = [
-  { id: 'overview', label: 'Battery Overview', icon: LayoutDashboard, section: 'core' },
+  { id: 'overview', label: 'Overview', icon: LayoutDashboard, section: 'core' },
   { id: 'inventory', label: 'Battery Inventory', icon: BatteryCharging, section: 'core' },
   { id: 'customers', label: 'Customers', icon: Users, section: 'core' },
-  { id: 'alerts', label: 'Alerts', icon: AlertTriangle, section: 'operations' },
+  { id: 'fleet-gps', label: 'Fleet GPS', icon: MapPin, section: 'operations' },
   { id: 'telemetry', label: 'Telemetry', icon: Activity, section: 'operations' },
+  { id: 'alerts', label: 'Alerts', icon: AlertTriangle, section: 'operations' },
   { id: 'event-log', label: 'Event Log', icon: FileText, section: 'operations' },
-  { id: 'sim-management', label: 'SIM Management', icon: Smartphone, section: 'operations' },
+  { id: 'sim-management', label: 'SIM Management', icon: Smartphone, section: 'system' },
   { id: 'settings', label: 'Settings', icon: Settings, section: 'system' },
 ];
 
@@ -95,7 +97,7 @@ export function Sidebar({
             group === 'core'
               ? 'Fleet Management'
               : group === 'operations'
-              ? 'Monitoring & Ops'
+              ? 'Monitoring'
               : 'Administration';
 
           return (
