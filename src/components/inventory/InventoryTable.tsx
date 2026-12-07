@@ -5,7 +5,6 @@ import {
   ArrowUpDown,
   ChevronLeft,
   ChevronRight,
-  Eye,
   UserPlus,
 } from 'lucide-react';
 import { BatteryPack, CustomerAccount } from '../../types/battery';
@@ -52,7 +51,7 @@ export function InventoryTable({
   onSelectBattery,
   onAssignCustomer,
   selectedBatteryId,
-  pageSize = 10,
+  pageSize = 12,
   title = 'Battery Inventory',
   compactHeader = false,
   lastUpdatedIso,
@@ -61,9 +60,10 @@ export function InventoryTable({
   const [sortDir, setSortDir] = useState<SortDir>('asc');
   const [page, setPage] = useState(1);
 
-  const locations = useMemo(() => {
-    return Array.from(new Set(batteries.map((b) => b.location.city))).sort();
-  }, [batteries]);
+  const locations = useMemo(
+    () => Array.from(new Set(batteries.map((b) => b.location.city))).sort(),
+    [batteries]
+  );
 
   const filtered = useMemo(() => {
     const q = filters.search.trim().toLowerCase();
@@ -81,28 +81,17 @@ export function InventoryTable({
         if (!match) return false;
       }
 
-      if (filters.status !== 'all' && effectiveStatus !== filters.status) {
-        return false;
-      }
-
-      if (filters.customer === 'unassigned' && b.customerEmail !== null) {
-        return false;
-      } else if (
+      if (filters.status !== 'all' && effectiveStatus !== filters.status) return false;
+      if (filters.customer === 'unassigned' && b.customerEmail !== null) return false;
+      if (
         filters.customer !== 'all' &&
         filters.customer !== 'unassigned' &&
         b.customerEmail !== filters.customer
       ) {
         return false;
       }
-
-      if (filters.simStatus !== 'all' && simStatus !== filters.simStatus) {
-        return false;
-      }
-
-      if (filters.location !== 'all' && b.location.city !== filters.location) {
-        return false;
-      }
-
+      if (filters.simStatus !== 'all' && simStatus !== filters.simStatus) return false;
+      if (filters.location !== 'all' && b.location.city !== filters.location) return false;
       return true;
     });
   }, [batteries, filters, lowThresholdPct, simWarningDays]);
@@ -137,42 +126,38 @@ export function InventoryTable({
   };
 
   const renderSortIcon = (field: SortField) => {
-    if (sortField !== field) {
-      return <ArrowUpDown className="w-3.5 h-3.5 text-slate-400" />;
-    }
+    if (sortField !== field) return <ArrowUpDown className="w-3 h-3 text-[#CBD5E1]" />;
     return sortDir === 'asc' ? (
-      <ArrowUp className="w-3.5 h-3.5 text-[#356AE6]" />
+      <ArrowUp className="w-3 h-3 text-[#356AE6]" />
     ) : (
-      <ArrowDown className="w-3.5 h-3.5 text-[#356AE6]" />
+      <ArrowDown className="w-3 h-3 text-[#356AE6]" />
     );
   };
 
-  const handleFiltersUpdate = (next: InventoryFilterState) => {
-    setPage(1);
-    onFiltersChange(next);
-  };
-
   return (
-    <section className="bg-white border border-[#E4E9F1] rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.04)] overflow-hidden">
+    <section className="bg-white border border-[#E6EAF0] rounded-xl overflow-hidden">
       {/* Header */}
-      <div className="px-4 py-3.5 border-b border-[#E4E9F1] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h2 className="text-sm font-semibold text-[#172338]">{title}</h2>
+      <div className="px-5 py-3 border-b border-[#EFF2F7] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="flex items-baseline gap-2.5">
+          <h2 className="text-[13.5px] font-semibold text-[#101B2D]">{title}</h2>
           {!compactHeader && (
-            <p className="text-xs text-[#5B6B82]">
-              Illustrative fleet telemetry · Terminal Voltage from Daly BMS · Offline threshold 10 min
-            </p>
+            <span className="text-[11.5px] text-[#8492A6]">
+              Daly BMS telemetry · 10m offline threshold
+            </span>
           )}
         </div>
-        <span className="text-[11px] text-[#8795A8] tabular-nums">
-          Last updated: {formatDateTimeIST(lastUpdatedIso)}
+        <span className="text-[11px] text-[#8492A6] tabular-nums">
+          Last updated {formatDateTimeIST(lastUpdatedIso)}
         </span>
       </div>
 
-      {/* Filters */}
+      {/* Linear Toolbar Filters */}
       <SearchFilters
         filters={filters}
-        onChange={handleFiltersUpdate}
+        onChange={(next) => {
+          setPage(1);
+          onFiltersChange(next);
+        }}
         onClear={() => {
           setPage(1);
           onClearFilters();
@@ -183,71 +168,72 @@ export function InventoryTable({
         totalCount={batteries.length}
       />
 
-      {/* Responsive Table */}
+      {/* Compact Linear Table */}
       <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse min-w-[880px]">
+        <table className="w-full text-left border-collapse min-w-[900px]">
           <thead>
-            <tr className="border-b border-[#E4E9F1] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wider text-[#5B6B82]">
-              <th className="py-3 pl-4 pr-3">
+            <tr className="border-b border-[#EFF2F7] bg-[#FAFBFD] text-[11px] font-medium text-[#8492A6]">
+              <th className="py-2.5 pl-5 pr-3 font-medium">
                 <button
                   type="button"
                   onClick={() => handleSort('id')}
-                  className="inline-flex items-center gap-1 hover:text-[#172338] cursor-pointer"
+                  className="inline-flex items-center gap-1 hover:text-[#101B2D] cursor-pointer"
                 >
-                  Battery ID &amp; Status
+                  Battery
                   {renderSortIcon('id')}
                 </button>
               </th>
-              <th className="py-3 px-3">Customer</th>
-              <th className="py-3 px-3">
+              <th className="py-2.5 px-3 font-medium">Status</th>
+              <th className="py-2.5 px-3 font-medium">Customer</th>
+              <th className="py-2.5 px-3 font-medium">
                 <button
                   type="button"
                   onClick={() => handleSort('soc')}
-                  className="inline-flex items-center gap-1 hover:text-[#172338] cursor-pointer"
+                  className="inline-flex items-center gap-1 hover:text-[#101B2D] cursor-pointer"
                 >
-                  SOC (%)
+                  SOC
                   {renderSortIcon('soc')}
                 </button>
               </th>
-              <th className="py-3 px-3">
+              <th className="py-2.5 px-3 font-medium">
                 <button
                   type="button"
                   onClick={() => handleSort('terminalVoltage')}
-                  className="inline-flex items-center gap-1 hover:text-[#172338] cursor-pointer"
+                  className="inline-flex items-center gap-1 hover:text-[#101B2D] cursor-pointer"
                 >
-                  Terminal Voltage
+                  Terminal V / Current
                   {renderSortIcon('terminalVoltage')}
                 </button>
               </th>
-              <th className="py-3 px-3">
+              <th className="py-2.5 px-3 font-medium">
                 <button
                   type="button"
                   onClick={() => handleSort('simDays')}
-                  className="inline-flex items-center gap-1 hover:text-[#172338] cursor-pointer"
+                  className="inline-flex items-center gap-1 hover:text-[#101B2D] cursor-pointer"
                 >
-                  SIM Recharge
+                  SIM
                   {renderSortIcon('simDays')}
                 </button>
               </th>
-              <th className="py-3 px-3">
+              <th className="py-2.5 px-3 font-medium">
                 <button
                   type="button"
                   onClick={() => handleSort('lastSeen')}
-                  className="inline-flex items-center gap-1 hover:text-[#172338] cursor-pointer"
+                  className="inline-flex items-center gap-1 hover:text-[#101B2D] cursor-pointer"
                 >
                   Last Seen (IST)
                   {renderSortIcon('lastSeen')}
                 </button>
               </th>
-              <th className="py-3 pl-3 pr-4 text-right">Actions</th>
+              <th className="py-2.5 pl-3 pr-5 text-right font-medium">Action</th>
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-[#F1F4F9] text-[13px]">
+          <tbody className="divide-y divide-[#F1F4F8] text-[12.5px]">
             {pageItems.length === 0 ? (
               <tr>
-                <td colSpan={7} className="py-12 text-center text-sm text-[#5B6B82]">
-                  No batteries match the selected filters.
+                <td colSpan={8} className="py-12 text-center text-xs text-[#8492A6]">
+                  No batteries match the current filters.
                 </td>
               </tr>
             ) : (
@@ -259,101 +245,99 @@ export function InventoryTable({
                 const isSelected = selectedBatteryId === battery.id;
 
                 const socBarColor = isOffline
-                  ? 'bg-slate-400'
+                  ? 'bg-[#94A3B8]'
                   : status === 'fault'
-                  ? 'bg-red-500'
+                  ? 'bg-[#EF4444]'
                   : status === 'low'
-                  ? 'bg-amber-500'
+                  ? 'bg-[#F59E0B]'
                   : status === 'charging'
-                  ? 'bg-emerald-500'
+                  ? 'bg-[#10B981]'
                   : 'bg-[#356AE6]';
 
                 return (
                   <tr
                     key={battery.id}
                     onClick={() => onSelectBattery(battery.id)}
-                    className={`transition-colors cursor-pointer ${
+                    className={`group transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-[#EFF4FF]/70'
+                        ? 'bg-[#EFF4FF]/60'
                         : isFault
-                        ? 'bg-red-50/35 hover:bg-red-50/60'
+                        ? 'bg-red-50/25 hover:bg-red-50/50'
                         : isOffline
-                        ? 'bg-slate-50/50 hover:bg-slate-100/70'
-                        : 'hover:bg-[#F8FAFC]'
+                        ? 'bg-slate-50/40 hover:bg-slate-100/60'
+                        : 'hover:bg-[#F7F9FC]'
                     }`}
                   >
-                    {/* Battery ID + Status */}
+                    {/* Battery ID + Nickname */}
                     <td
-                      className={`py-3 pl-4 pr-3 ${
-                        isFault ? 'border-l-3 border-l-red-500' : 'border-l-3 border-l-transparent'
+                      className={`py-2.5 pl-5 pr-3 ${
+                        isFault
+                          ? 'border-l-2 border-l-[#EF4444]'
+                          : 'border-l-2 border-l-transparent'
                       }`}
                     >
-                      <div className="flex items-center gap-2.5">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`font-mono font-semibold text-[13px] ${
-                                isOffline ? 'text-slate-500' : 'text-[#172338]'
-                              }`}
-                            >
-                              {battery.id}
-                            </span>
-                            <StatusBadge status={status} />
-                          </div>
-                          <div className="text-[11px] text-[#8795A8] mt-0.5">
-                            {battery.nickname} · {battery.location.city}
-                          </div>
-                        </div>
+                      <div
+                        className={`font-mono font-semibold text-[12.5px] ${
+                          isOffline ? 'text-[#64748B]' : 'text-[#101B2D]'
+                        }`}
+                      >
+                        {battery.id}
+                      </div>
+                      <div className="text-[11px] text-[#8492A6]">
+                        {battery.nickname} · {battery.location.city}
                       </div>
                     </td>
 
+                    {/* Status */}
+                    <td className="py-2.5 px-3">
+                      <StatusBadge status={status} />
+                    </td>
+
                     {/* Customer */}
-                    <td className="py-3 px-3">
+                    <td className="py-2.5 px-3">
                       {battery.customerEmail ? (
-                        <div className={isOffline ? 'opacity-70' : ''}>
-                          <div className="font-medium text-[#172338] text-[13px]">
+                        <div className={isOffline ? 'opacity-65' : ''}>
+                          <div className="font-medium text-[#101B2D] text-[12.5px]">
                             {battery.customerName}
                           </div>
-                          <div className="text-[11.5px] text-[#5B6B82]">
+                          <div className="text-[11px] text-[#8492A6]">
                             {battery.customerEmail}
                           </div>
                         </div>
                       ) : (
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-medium text-[#8795A8] italic">
-                            Unassigned
-                          </span>
+                          <span className="text-[12px] text-[#8492A6]">Unassigned</span>
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               onAssignCustomer(battery);
                             }}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-[#EFF4FF] text-[#2958C7] hover:bg-[#DCE8FF] text-[11px] font-medium transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#EFF4FF] text-[#356AE6] hover:bg-[#DCE8FF] text-[11px] font-medium transition-colors cursor-pointer"
                           >
                             <UserPlus className="w-3 h-3" />
-                            Assign customer
+                            Assign
                           </button>
                         </div>
                       )}
                     </td>
 
-                    {/* SOC % */}
-                    <td className="py-3 px-3">
-                      <div className={`w-28 ${isOffline ? 'opacity-60' : ''}`}>
-                        <div className="flex items-center justify-between text-xs tabular-nums mb-1">
+                    {/* SOC */}
+                    <td className="py-2.5 px-3">
+                      <div className={`w-24 ${isOffline ? 'opacity-55' : ''}`}>
+                        <div className="flex items-center justify-between text-[12px] tabular-nums mb-1">
                           <span
-                            className={`font-semibold ${
-                              isOffline ? 'text-slate-500' : 'text-[#172338]'
+                            className={`font-medium ${
+                              isOffline ? 'text-[#64748B]' : 'text-[#101B2D]'
                             }`}
                           >
                             {battery.soc}%
                           </span>
                           {isOffline && (
-                            <span className="text-[10px] text-slate-400">last known</span>
+                            <span className="text-[9.5px] text-[#8492A6]">last</span>
                           )}
                         </div>
-                        <div className="h-1.5 w-full rounded-full bg-slate-200/80 overflow-hidden">
+                        <div className="h-1 w-full rounded-full bg-slate-200/80 overflow-hidden">
                           <div
                             className={`h-full rounded-full ${socBarColor}`}
                             style={{ width: `${battery.soc}%` }}
@@ -363,66 +347,60 @@ export function InventoryTable({
                     </td>
 
                     {/* Terminal Voltage & Current */}
-                    <td className="py-3 px-3 tabular-nums">
-                      <div className={isOffline ? 'text-slate-400' : 'text-[#172338]'}>
-                        <div className="font-semibold text-[13px]">
-                          {formatVoltage(battery.terminalVoltage)}
-                        </div>
-                        <div
-                          className={`text-[11px] ${
+                    <td className="py-2.5 px-3 tabular-nums">
+                      <div className={isOffline ? 'text-[#94A3B8]' : 'text-[#101B2D]'}>
+                        <span className="font-medium">{formatVoltage(battery.terminalVoltage)}</span>
+                        <span
+                          className={`ml-2 text-[11.5px] ${
                             isOffline
-                              ? 'text-slate-400'
+                              ? 'text-[#94A3B8]'
                               : battery.current > 0
-                              ? 'text-emerald-600'
+                              ? 'text-[#10B981]'
                               : battery.current < 0
-                              ? 'text-[#356AE6]'
-                              : 'text-[#8795A8]'
+                              ? 'text-[#3B82F6]'
+                              : 'text-[#8492A6]'
                           }`}
                         >
                           {formatCurrent(battery.current)}
-                        </div>
+                        </span>
                       </div>
                     </td>
 
-                    {/* SIM Recharge Status */}
-                    <td className="py-3 px-3">
-                      <div className={isOffline ? 'opacity-75' : ''}>
+                    {/* SIM */}
+                    <td className="py-2.5 px-3">
+                      <div className={isOffline ? 'opacity-65' : ''}>
                         <SimStatusBadge
                           status={simStatus}
                           daysRemaining={battery.sim.daysRemaining}
                         />
-                        <div className="text-[11px] text-[#8795A8] mt-0.5">
-                          {battery.sim.carrier}
-                        </div>
                       </div>
                     </td>
 
-                    {/* Last Seen Time */}
-                    <td className="py-3 px-3 tabular-nums">
+                    {/* Last Seen */}
+                    <td className="py-2.5 px-3 tabular-nums">
                       <div
-                        className={`text-xs font-medium ${
-                          isOffline ? 'text-slate-500' : 'text-[#172338]'
+                        className={`text-[12px] ${
+                          isOffline ? 'text-[#64748B]' : 'text-[#101B2D]'
                         }`}
                       >
                         {formatRelativeTime(battery.lastSeenIso, DEMO_REFERENCE_NOW_ISO)}
                       </div>
-                      <div className="text-[11px] text-[#8795A8]">
+                      <div className="text-[10.5px] text-[#8492A6]">
                         {formatDateTimeIST(battery.lastSeenIso)}
                       </div>
                     </td>
 
-                    {/* Actions */}
-                    <td className="py-3 pl-3 pr-4 text-right">
+                    {/* Action */}
+                    <td className="py-2.5 pl-3 pr-5 text-right">
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
                           onSelectBattery(battery.id);
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E4E9F1] bg-white hover:bg-[#F5F7FA] hover:border-slate-300 text-xs font-medium text-[#172338] transition-colors cursor-pointer"
+                        className="px-2.5 py-1 rounded-md text-[12px] font-medium text-[#536278] group-hover:text-[#356AE6] group-hover:bg-[#EFF4FF] transition-colors cursor-pointer"
                       >
-                        <Eye className="w-3.5 h-3.5 text-[#5B6B82]" />
-                        Details
+                        Inspect →
                       </button>
                     </td>
                   </tr>
@@ -433,28 +411,29 @@ export function InventoryTable({
         </table>
       </div>
 
-      {/* Pagination */}
-      <div className="px-4 py-3 border-t border-[#E4E9F1] bg-[#FAFBFD] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#5B6B82]">
+      {/* Compact Pagination */}
+      <div className="px-5 py-2.5 border-t border-[#EFF2F7] bg-[#FAFBFD] flex items-center justify-between text-[11.5px] text-[#8492A6]">
         <span className="tabular-nums">
-          Page <strong className="text-[#172338]">{safePage}</strong> of{' '}
-          <strong className="text-[#172338]">{totalPages}</strong> ({sorted.length} records)
+          Page <strong className="text-[#101B2D] font-medium">{safePage}</strong> of{' '}
+          <strong className="text-[#101B2D] font-medium">{totalPages}</strong> · {sorted.length}{' '}
+          packs
         </span>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           <button
             type="button"
             disabled={safePage <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E4E9F1] bg-white text-xs font-medium text-[#172338] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-[#536278] hover:text-[#101B2D] hover:bg-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
-            Previous
+            Prev
           </button>
           <button
             type="button"
             disabled={safePage >= totalPages}
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E4E9F1] bg-white text-xs font-medium text-[#172338] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 cursor-pointer"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-[#536278] hover:text-[#101B2D] hover:bg-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
           >
             Next
             <ChevronRight className="w-3.5 h-3.5" />

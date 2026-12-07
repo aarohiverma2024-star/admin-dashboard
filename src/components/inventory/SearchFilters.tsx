@@ -4,9 +4,9 @@ import { BatteryStatus, CustomerAccount, SimStatus } from '../../types/battery';
 export interface InventoryFilterState {
   search: string;
   status: BatteryStatus | 'all';
-  customer: string; // 'all' | 'unassigned' | customerEmail
+  customer: string;
   simStatus: SimStatus | 'all';
-  location: string; // 'all' | city
+  location: string;
 }
 
 export const DEFAULT_FILTERS: InventoryFilterState = {
@@ -44,30 +44,30 @@ export function SearchFilters({
     filters.location !== 'all';
 
   return (
-    <div className="p-4 border-b border-[#E4E9F1] bg-[#FAFBFD] space-y-3">
-      <div className="flex flex-wrap items-center gap-2.5">
+    <div className="px-5 py-2.5 border-b border-[#EFF2F7] bg-white flex flex-wrap items-center justify-between gap-2.5">
+      <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
         {/* Search */}
-        <div className="relative flex-1 min-w-[220px]">
-          <Search className="w-4 h-4 text-[#8795A8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <div className="relative flex-1 min-w-[200px] max-w-xs">
+          <Search className="w-3.5 h-3.5 text-[#8492A6] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={filters.search}
             onChange={(e) => onChange({ ...filters, search: e.target.value })}
-            placeholder="Search Battery ID, nickname, or customer email..."
-            className="w-full h-9 pl-9 pr-3 rounded-lg bg-white border border-[#E4E9F1] text-sm text-[#172338] placeholder:text-[#8795A8] focus:outline-none focus:border-[#356AE6] focus:ring-2 focus:ring-[#356AE6]/15"
+            placeholder="Filter by ID, nickname or customer..."
+            className="w-full h-8 pl-8 pr-3 rounded-md bg-[#F4F6FA] border border-transparent text-[12.5px] text-[#101B2D] placeholder:text-[#8492A6] focus:outline-none focus:bg-white focus:border-[#356AE6]/50 transition-all"
           />
         </div>
 
-        {/* Status filter */}
+        {/* Status */}
         <select
           aria-label="Filter by battery status"
           value={filters.status}
           onChange={(e) =>
             onChange({ ...filters, status: e.target.value as BatteryStatus | 'all' })
           }
-          className="h-9 px-3 rounded-lg bg-white border border-[#E4E9F1] text-xs sm:text-[13px] text-[#172338] focus:outline-none focus:border-[#356AE6]"
+          className="h-8 px-2.5 rounded-md bg-white border border-[#E6EAF0] text-[12px] text-[#536278] hover:border-slate-300 focus:outline-none focus:border-[#356AE6]"
         >
-          <option value="all">All statuses</option>
+          <option value="all">Status: All</option>
           <option value="charging">Charging</option>
           <option value="discharging">Discharging</option>
           <option value="idle">Idle</option>
@@ -76,45 +76,45 @@ export function SearchFilters({
           <option value="offline">Offline</option>
         </select>
 
-        {/* Customer filter */}
+        {/* Customer */}
         <select
           aria-label="Filter by customer"
           value={filters.customer}
           onChange={(e) => onChange({ ...filters, customer: e.target.value })}
-          className="h-9 px-3 rounded-lg bg-white border border-[#E4E9F1] text-xs sm:text-[13px] text-[#172338] focus:outline-none focus:border-[#356AE6] max-w-[200px]"
+          className="h-8 px-2.5 rounded-md bg-white border border-[#E6EAF0] text-[12px] text-[#536278] hover:border-slate-300 focus:outline-none focus:border-[#356AE6] max-w-[180px]"
         >
-          <option value="all">All customers</option>
-          <option value="unassigned">Unassigned only</option>
+          <option value="all">Customer: All</option>
+          <option value="unassigned">Unassigned</option>
           {customers.map((c) => (
             <option key={c.id} value={c.email}>
-              {c.name} ({c.city})
+              {c.name}
             </option>
           ))}
         </select>
 
-        {/* SIM status filter */}
+        {/* SIM */}
         <select
           aria-label="Filter by SIM status"
           value={filters.simStatus}
           onChange={(e) =>
             onChange({ ...filters, simStatus: e.target.value as SimStatus | 'all' })
           }
-          className="h-9 px-3 rounded-lg bg-white border border-[#E4E9F1] text-xs sm:text-[13px] text-[#172338] focus:outline-none focus:border-[#356AE6]"
+          className="h-8 px-2.5 rounded-md bg-white border border-[#E6EAF0] text-[12px] text-[#536278] hover:border-slate-300 focus:outline-none focus:border-[#356AE6]"
         >
-          <option value="all">All SIM states</option>
-          <option value="active">SIM Active</option>
-          <option value="due_soon">SIM Recharge Due</option>
-          <option value="expired">SIM Expired</option>
+          <option value="all">SIM: All</option>
+          <option value="active">Active</option>
+          <option value="due_soon">Due soon</option>
+          <option value="expired">Expired</option>
         </select>
 
-        {/* Location filter */}
+        {/* Location */}
         <select
           aria-label="Filter by location"
           value={filters.location}
           onChange={(e) => onChange({ ...filters, location: e.target.value })}
-          className="h-9 px-3 rounded-lg bg-white border border-[#E4E9F1] text-xs sm:text-[13px] text-[#172338] focus:outline-none focus:border-[#356AE6]"
+          className="h-8 px-2.5 rounded-md bg-white border border-[#E6EAF0] text-[12px] text-[#536278] hover:border-slate-300 focus:outline-none focus:border-[#356AE6]"
         >
-          <option value="all">All locations</option>
+          <option value="all">City: All</option>
           {locations.map((city) => (
             <option key={city} value={city}>
               {city}
@@ -126,23 +126,17 @@ export function SearchFilters({
           <button
             type="button"
             onClick={onClear}
-            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-[#E4E9F1] bg-white text-xs font-medium text-[#5B6B82] hover:text-[#172338] hover:bg-slate-50 cursor-pointer"
+            className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md text-[12px] font-medium text-[#536278] hover:text-[#101B2D] hover:bg-[#F4F6FA] transition-colors cursor-pointer"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
-            Clear filters
+            <RotateCcw className="w-3 h-3" />
+            Reset
           </button>
         )}
       </div>
 
-      <div className="flex items-center justify-between text-xs text-[#5B6B82]">
-        <span className="tabular-nums">
-          Showing <strong className="text-[#172338]">{resultCount}</strong> of{' '}
-          <strong className="text-[#172338]">{totalCount}</strong> batteries
-        </span>
-        <span className="text-[11px] text-[#8795A8]">
-          Click any row to inspect Daly BMS telemetry, GPS &amp; events
-        </span>
-      </div>
+      <span className="text-[11.5px] text-[#8492A6] tabular-nums shrink-0">
+        {resultCount} of {totalCount}
+      </span>
     </div>
   );
 }

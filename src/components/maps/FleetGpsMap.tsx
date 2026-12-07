@@ -5,7 +5,6 @@ import {
   Eye,
   Maximize2,
   Minimize2,
-  Navigation,
   Search,
   X,
 } from 'lucide-react';
@@ -199,43 +198,42 @@ export function FleetGpsMap({
       }`}
     >
       {/* Header & Controls */}
-      <div className="px-4 py-3.5 border-b border-[#E4E9F1] flex flex-col gap-3">
+      <div className="px-5 py-3 border-b border-[#EFF2F7] flex flex-col gap-2.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2 flex-wrap">
-            <Navigation className="w-4 h-4 text-[#356AE6]" />
-            <h2 className="text-sm font-semibold text-[#101B2D]">{title}</h2>
-            <span className="px-2 py-0.5 rounded-full bg-slate-100 text-[#5B6B82] text-[10.5px] font-medium">
-              Illustrative Coordinates · 1-min GNSS fix
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h2 className="text-[13.5px] font-semibold text-[#101B2D]">{title}</h2>
+            <span className="text-[11px] text-[#8492A6]">
+              Illustrative coordinates · 1-min GNSS fix
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] text-[#8795A8] tabular-nums hidden md:inline">
-              Last updated: {formatDateTimeIST(lastUpdatedIso)}
+          <div className="flex items-center gap-1.5">
+            <span className="text-[11px] text-[#8492A6] tabular-nums hidden md:inline mr-1">
+              {formatDateTimeIST(lastUpdatedIso)}
             </span>
             <button
               type="button"
               onClick={handleFitFleet}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E4E9F1] bg-white hover:bg-slate-50 text-xs font-medium text-[#101B2D] cursor-pointer"
+              className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md text-xs font-medium text-[#536278] hover:text-[#101B2D] hover:bg-[#F4F6FA] transition-colors cursor-pointer"
               title="Fit all visible fleet markers"
             >
-              <Crosshair className="w-3.5 h-3.5 text-[#5B6B82]" />
-              <span>Fit Fleet</span>
+              <Crosshair className="w-3.5 h-3.5" />
+              <span>Fit fleet</span>
             </button>
             <button
               type="button"
               onClick={toggleFullscreen}
-              className="p-1.5 rounded-lg border border-[#E4E9F1] bg-white hover:bg-slate-50 text-[#5B6B82] hover:text-[#101B2D] cursor-pointer"
+              className="p-1.5 rounded-md text-[#536278] hover:text-[#101B2D] hover:bg-[#F4F6FA] transition-colors cursor-pointer"
               title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen map'}
             >
-              {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+              {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
             </button>
           </div>
         </div>
 
         {/* Search & Status Filter Strip */}
         <div className="flex flex-wrap items-center gap-2 justify-between">
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1">
             {STATUS_LIST.map((st) => {
               const active = statusFilter === st;
               return (
@@ -243,15 +241,15 @@ export function FleetGpsMap({
                   key={st}
                   type="button"
                   onClick={() => setStatusFilter(st)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[12px] font-medium transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#101B2D] text-white border-[#101B2D]'
-                      : 'bg-white text-[#5B6B82] border-[#E4E9F1] hover:text-[#101B2D]'
+                      ? 'bg-[#101B2D] text-white'
+                      : 'text-[#536278] hover:text-[#101B2D] hover:bg-[#F4F6FA]'
                   }`}
                 >
                   {st !== 'all' && (
                     <span
-                      className="w-2 h-2 rounded-full"
+                      className="w-1.5 h-1.5 rounded-full"
                       style={{ backgroundColor: STATUS_HEX[st] }}
                     />
                   )}
@@ -261,8 +259,8 @@ export function FleetGpsMap({
             })}
           </div>
 
-          <div className="relative w-full sm:w-56">
-            <Search className="w-3.5 h-3.5 text-[#8795A8] absolute left-2.5 top-1/2 -translate-y-1/2" />
+          <div className="relative w-full sm:w-52">
+            <Search className="w-3.5 h-3.5 text-[#8492A6] absolute left-2.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchId}
@@ -279,15 +277,15 @@ export function FleetGpsMap({
                 }
               }}
               placeholder="Find Battery ID or city..."
-              className="w-full h-8 pl-8 pr-7 rounded-lg bg-[#F4F6FA] border border-[#E4E9F1] text-xs text-[#101B2D] focus:outline-none focus:bg-white focus:border-[#356AE6]"
+              className="w-full h-7.5 pl-8 pr-7 rounded-md bg-[#F4F6FA] border border-transparent text-xs text-[#101B2D] placeholder:text-[#8492A6] focus:outline-none focus:bg-white focus:border-[#356AE6]/50"
             />
             {searchId && (
               <button
                 type="button"
                 onClick={() => setSearchId('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#8795A8] hover:text-[#101B2D]"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#8492A6] hover:text-[#101B2D]"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-3 h-3" />
               </button>
             )}
           </div>
