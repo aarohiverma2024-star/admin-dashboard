@@ -575,14 +575,16 @@ export function generateInitialEvents(fleet: BatteryPack[]): BatteryEvent[] {
   const events: BatteryEvent[] = [];
   let idx = 1;
 
-  // Add rich events for hero packs and fault/offline/sim-due packs
-  const priorityPacks = fleet.slice(0, 24);
-  for (const pack of priorityPacks) {
+  // Generate unique, pack-specific chronological events for ALL 128 batteries
+  for (let i = 0; i < fleet.length; i++) {
+    const pack = fleet[i];
+    const jitter = (i % 19) * 2;
+
     if (pack.rawStatus === 'fault') {
       events.push({
         id: `evt-${String(idx++).padStart(4, '0')}`,
         batteryId: pack.id,
-        timestampIso: subtractMinutes(DEMO_REFERENCE_NOW_ISO, 6 + idx),
+        timestampIso: subtractMinutes(DEMO_REFERENCE_NOW_ISO, 6 + jitter),
         type: 'bms_fault',
         severity: 'critical',
         description: `${pack.faultCode ?? 'BMS-E04'}: ${pack.faultMessage ?? 'BMS fault reported by Daly controller'}`,
@@ -595,7 +597,7 @@ export function generateInitialEvents(fleet: BatteryPack[]): BatteryEvent[] {
         timestampIso: pack.lastSeenIso,
         type: 'offline',
         severity: 'warning',
-        description: 'No telemetry packet received for over 10 minutes. Displaying last-known values.',
+        description: `No telemetry packet received for over 10 minutes at ${pack.location.hubName}. Displaying last-known values (${pack.soc}% SOC, ${pack.terminalVoltage.toFixed(1)} V).`,
       });
     }
     if (pack.rawStatus === 'charging') {
@@ -605,7 +607,7 @@ export function generateInitialEvents(fleet: BatteryPack[]): BatteryEvent[] {
         timestampIso: pack.lastChargeSession.startTimeIso,
         type: 'charge_started',
         severity: 'info',
-        description: `Charging session started at ${pack.lastChargeSession.startSoc}% SOC (peak ${pack.lastChargeSession.peakCurrentA} A).`,
+        description: `Charging started at ${pack.lastChargeSession.startSoc}% SOC (${pack.location.hubName}, peak +${pack.lastChargeSession.peakCurrentA} A).`,
       });
     } else {
       events.push({
@@ -614,29 +616,37 @@ export function generateInitialEvents(fleet: BatteryPack[]): BatteryEvent[] {
         timestampIso: pack.lastChargeSession.endTimeIso,
         type: 'charge_stopped',
         severity: 'info',
-        description: `Charge session completed (${pack.lastChargeSession.startSoc}% → ${pack.lastChargeSession.endSoc}%, +${pack.lastChargeSession.energyAddedKwh} kWh).`,
+        description: `Charge session completed (${pack.lastChargeSession.startSoc}% → ${pack.lastChargeSession.endSoc}%, +${pack.lastChargeSession.energyAddedKwh} kWh in ${pack.lastChargeSession.durationMins}m).`,
+      });
+      events.push({
+        id: `evt-${String(idx++).padStart(4, '0')}`,
+        batteryId: pack.id,
+        timestampIso: pack.lastChargeSession.startTimeIso,
+        type: 'charge_started',
+        severity: 'info',
+        description: `Charging initiated at ${pack.lastChargeSession.startSoc}% SOC (${pack.capacityAh}Ah 60V pack).`,
       });
     }
     if (pack.soc < 20) {
       events.push({
         id: `evt-${String(idx++).padStart(4, '0')}`,
         batteryId: pack.id,
-        timestampIso: subtractMinutes(DEMO_REFERENCE_NOW_ISO, 12 + idx),
+        timestampIso: subtractMinutes(DEMO_REFERENCE_NOW_ISO, 10 + jitter),
         type: 'low_soc',
         severity: 'warning',
-        description: `Battery SOC dropped to ${pack.soc}% (below configured 20% threshold).`,
+        description: `Battery SOC dropped to ${pack.soc}% (${pack.terminalVoltage.toFixed(1)} V) — below configured 20% threshold.`,
       });
     }
     if (pack.sim.daysRemaining <= 7) {
       events.push({
         id: `evt-${String(idx++).padStart(4, '0')}`,
         batteryId: pack.id,
-        timestampIso: subtractMinutes(DEMO_REFERENCE_NOW_ISO, 45 + idx * 3),
+        timestampIso: subtractMinutes(DEMO_REFERENCE_NOW_ISO, 40 + jitter * 2),
         type: 'sim_warning',
         severity: 'warning',
         description:
           pack.sim.daysRemaining <= 0
-            ? `SIM validity expired (${pack.sim.carrier}). Recharge required to maintain telemetry.`
+            ? `SIM validity expired (${pack.sim.carrier}, ICCID …${pack.sim.iccid.slice(-4)}). Recharge required.`
             : `SIM recharge due in ${pack.sim.daysRemaining} day(s) (${pack.sim.carrier}).`,
       });
     }

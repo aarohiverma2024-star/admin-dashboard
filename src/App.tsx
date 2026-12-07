@@ -39,12 +39,12 @@ import { BatteryDetailDrawer } from './components/detail/BatteryDetailDrawer';
 import { AssignmentModal } from './components/modals/AssignmentModal';
 
 const STORAGE_KEYS = {
-  batteries: 'nmc_admin_batteries_v2',
-  customers: 'nmc_admin_customers_v2',
-  settings: 'nmc_admin_settings_v2',
-  audit: 'nmc_admin_audit_v2',
-  events: 'nmc_admin_events_v2',
-  ackAlerts: 'nmc_admin_ack_alerts_v2',
+  batteries: 'nmc_admin_batteries_v3',
+  customers: 'nmc_admin_customers_v3',
+  settings: 'nmc_admin_settings_v3',
+  audit: 'nmc_admin_audit_v3',
+  events: 'nmc_admin_events_v3',
+  ackAlerts: 'nmc_admin_ack_alerts_v3',
 };
 
 function loadJson<T>(key: string, fallback: () => T): T {

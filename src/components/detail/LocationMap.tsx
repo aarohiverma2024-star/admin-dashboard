@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Crosshair, MapPin, Maximize2, Minimize2, Minus, Plus, Radio } from 'lucide-react';
 import { BatteryPack } from '../../types/battery';
 import { formatDateTimeIST } from '../../utils/formatters';
@@ -13,6 +13,41 @@ export function LocationMap({ battery }: LocationMapProps) {
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const { location } = battery;
+
+  // Project this specific battery's unique lastTripRoute coordinates into the 800x360 SVG canvas
+  const projected = useMemo(() => {
+    const pts = location.lastTripRoute.length >= 2
+      ? location.lastTripRoute
+      : [[location.lat - 0.006, location.lng - 0.008], [location.lat, location.lng]];
+
+    let minLat = Infinity,
+      maxLat = -Infinity,
+      minLng = Infinity,
+      maxLng = -Infinity;
+    for (const [la, ln] of pts) {
+      minLat = Math.min(minLat, la);
+      maxLat = Math.max(maxLat, la);
+      minLng = Math.min(minLng, ln);
+      maxLng = Math.max(maxLng, ln);
+    }
+    const latSpan = Math.max(0.004, maxLat - minLat);
+    const lngSpan = Math.max(0.004, maxLng - minLng);
+
+    const svgPts = pts.map(([la, ln]) => {
+      const x = 150 + ((ln - minLng) / lngSpan) * 500;
+      const y = 285 - ((la - minLat) / latSpan) * 205;
+      return { x: Math.round(x), y: Math.round(y) };
+    });
+
+    const pathD = svgPts
+      .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p.x} ${p.y}`)
+      .join(' ');
+    const start = svgPts[0];
+    const end = svgPts[svgPts.length - 1];
+    const accuracyRadius = Math.max(24, Math.min(56, Math.round(location.accuracyMeters * 1.6)));
+
+    return { pathD, start, end, accuracyRadius };
+  }, [location]);
 
   const toggleFullscreen = async () => {
     const el = wrapperRef.current;
@@ -58,6 +93,9 @@ export function LocationMap({ battery }: LocationMapProps) {
         </div>
 
         <div className="flex items-center gap-1.5">
+          <span className="text-[11px] text-[#8492A6] tabular-nums hidden sm:inline mr-1">
+            Last updated {formatDateTimeIST(location.lastGnssFixIso)}
+          </span>
           <button
             type="button"
             onClick={() => setZoom(1)}
@@ -77,10 +115,10 @@ export function LocationMap({ battery }: LocationMapProps) {
         </div>
       </div>
 
-      {/* Crisp Self-Contained Vector Street & Trip Route Map */}
+      {/* Battery-Unique Projected Street & Trip Route Map */}
       <div
-        className={`relative rounded-lg overflow-hidden border border-[#E6EAF0] bg-[#EEF3F9] ${
-          isFullscreen ? 'flex-1 min-h-[360px]' : 'h-[260px]'
+        className={`relative rounded-lg overflow-hidden border border-[#E6EAF0] bg-[#ECF1F8] ${
+          isFullscreen ? 'flex-1 min-h-[360px]' : 'h-[265px]'
         }`}
       >
         <div
@@ -92,67 +130,101 @@ export function LocationMap({ battery }: LocationMapProps) {
             preserveAspectRatio="xMidYMid slice"
             className="w-full h-full"
           >
-            <rect width="800" height="360" fill="#F1F5FA" />
-            <path d="M60,40 Q140,25 170,80 Q130,130 65,115 Z" fill="#E2F2E8" />
-            <path d="M590,220 Q670,200 715,260 Q670,320 595,295 Z" fill="#E2F2E8" />
-            <path d="M560,45 Q640,30 680,85 Q630,135 555,110 Z" fill="#DCEBFA" />
-
-            <g stroke="#E3E9F2" strokeWidth="1.5" fill="none">
-              <path d="M0,90 L800,98" />
-              <path d="M0,185 L800,175" />
-              <path d="M0,275 L800,285" />
-              <path d="M160,0 L145,360" />
-              <path d="M340,0 L360,360" />
-              <path d="M520,0 L505,360" />
-              <path d="M680,0 L695,360" />
+            <rect width="800" height="360" fill="#F3F6FA" />
+            <g fill="#E9EFF6" stroke="#E0E8F2" strokeWidth="1">
+              <rect x="48" y="34" width="76" height="42" rx="5" />
+              <rect x="195" y="28" width="92" height="38" rx="5" />
+              <rect x="370" y="36" width="84" height="44" rx="5" />
+              <rect x="640" y="38" width="92" height="42" rx="5" />
+              <rect x="60" y="138" width="82" height="48" rx="5" />
+              <rect x="265" y="142" width="76" height="44" rx="5" />
+              <rect x="435" y="136" width="88" height="46" rx="5" />
+              <rect x="120" y="252" width="86" height="44" rx="5" />
+              <rect x="385" y="248" width="92" height="48" rx="5" />
             </g>
 
+            <path d="M55,210 Q115,195 140,240 Q105,280 55,268 Z" fill="#DCF2E4" />
+            <path d="M585,220 Q670,200 715,260 Q670,320 595,295 Z" fill="#DCF2E4" />
+            <path d="M555,40 Q630,24 670,82 Q620,130 550,106 Z" fill="#CEE4FA" />
+
+            <g stroke="#FFFFFF" strokeWidth="2.4" fill="none">
+              <path d="M0,92 L800,98" />
+              <path d="M0,185 L800,178" />
+              <path d="M0,275 L800,282" />
+              <path d="M160,0 L148,360" />
+              <path d="M340,0 L355,360" />
+              <path d="M520,0 L508,360" />
+              <path d="M685,0 L698,360" />
+            </g>
+
+            <g stroke="#D4DFEC" strokeWidth="8.5" strokeLinecap="round" fill="none">
+              <path d="M-10,295 C180,245 340,195 520,145 C640,115 720,80 810,55" />
+              <path d="M190,-10 C260,110 350,200 490,370" />
+            </g>
             <g stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" fill="none">
               <path d="M-10,295 C180,245 340,195 520,145 C640,115 720,80 810,55" />
               <path d="M190,-10 C260,110 350,200 490,370" />
             </g>
-            <g stroke="#D5DFEC" strokeWidth="1.2" fill="none">
-              <path d="M-10,295 C180,245 340,195 520,145 C640,115 720,80 810,55" />
-              <path d="M190,-10 C260,110 350,200 490,370" />
-            </g>
 
-            {/* Last Trip Polyline */}
+            {/* Unique Battery Trip Route Polyline */}
             <path
-              d="M 210 240 Q 315 215 390 175 T 505 152"
+              d={projected.pathD}
               fill="none"
               stroke="#356AE6"
               strokeWidth="3.5"
               strokeDasharray="7 6"
               strokeLinecap="round"
+              strokeLinejoin="round"
+              className="animate-route-flow"
             />
 
             {/* Trip Start Marker */}
-            <circle cx="210" cy="240" r="6.5" fill="#FFFFFF" stroke="#10B981" strokeWidth="3" />
-
-            {/* Accuracy Circle */}
             <circle
-              cx="505"
-              cy="152"
-              r="42"
+              cx={projected.start.x}
+              cy={projected.start.y}
+              r="6.5"
+              fill="#FFFFFF"
+              stroke="#10B981"
+              strokeWidth="3"
+            />
+
+            {/* Battery-Specific GPS Accuracy Circle */}
+            <circle
+              cx={projected.end.x}
+              cy={projected.end.y}
+              r={projected.accuracyRadius}
               fill="rgba(53, 106, 230, 0.12)"
-              stroke="rgba(53, 106, 230, 0.45)"
+              stroke="rgba(53, 106, 230, 0.48)"
               strokeWidth="1.5"
             />
 
             {/* Current / Last-Known Position Marker */}
-            <circle cx="505" cy="152" r="8" fill={markerColor} stroke="#FFFFFF" strokeWidth="3" />
+            <circle
+              cx={projected.end.x}
+              cy={projected.end.y}
+              r="8"
+              fill={markerColor}
+              stroke="#FFFFFF"
+              strokeWidth="3"
+            />
           </svg>
 
-          {/* Clean Start / End Labels */}
+          {/* Dynamic Start & End Labels */}
           <div
-            style={{ left: '26%', top: '74%' }}
-            className="pointer-events-none absolute -translate-x-1/2 px-1.5 py-0.5 rounded bg-white/95 border border-[#E6EAF0] text-[10px] font-medium text-[#101B2D] shadow-xs"
+            style={{
+              left: `${(projected.start.x / 800) * 100}%`,
+              top: `${((projected.start.y + 18) / 360) * 100}%`,
+            }}
+            className="pointer-events-none absolute -translate-x-1/2 px-1.5 py-0.5 rounded bg-white/95 border border-[#E6EAF0] text-[10px] font-medium text-[#101B2D] shadow-xs whitespace-nowrap"
           >
             Trip Start
           </div>
           <div
-            style={{ left: '63%', top: '28%' }}
-            className="pointer-events-none absolute -translate-x-1/2 px-2 py-0.5 rounded bg-[#101B2D] text-white font-mono text-[10px] font-medium shadow-sm"
+            style={{
+              left: `${(projected.end.x / 800) * 100}%`,
+              top: `${Math.max(10, ((projected.end.y - 26) / 360) * 100)}%`,
+            }}
+            className="pointer-events-none absolute -translate-x-1/2 px-2 py-0.5 rounded bg-[#101B2D] text-white font-mono text-[10px] font-medium shadow-sm whitespace-nowrap"
           >
             {battery.id} · {location.hubName}
           </div>
