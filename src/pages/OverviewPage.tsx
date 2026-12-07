@@ -59,7 +59,7 @@ export function OverviewPage({
   onQuickFilterStatus,
   onQuickFilterSimDue,
 }: OverviewPageProps) {
-  const [rightPanelTab, setRightPanelTab] = useState<'health' | '3d'>('health');
+  const [rightPanelTab, setRightPanelTab] = useState<'3d' | 'health'>('3d');
   const [heroPackId, setHeroPackId] = useState<string>(batteries[0]?.id ?? 'NMC-0248');
 
   const counts: Record<BatteryStatus, number> = {
@@ -231,17 +231,6 @@ export function OverviewPage({
               <div className="flex items-center gap-4">
                 <button
                   type="button"
-                  onClick={() => setRightPanelTab('health')}
-                  className={`text-[13px] font-semibold pb-0.5 border-b-2 transition-colors cursor-pointer ${
-                    rightPanelTab === 'health'
-                      ? 'border-[#356AE6] text-[#101B2D]'
-                      : 'border-transparent text-[#8492A6] hover:text-[#536278]'
-                  }`}
-                >
-                  Fleet Health
-                </button>
-                <button
-                  type="button"
                   onClick={() => setRightPanelTab('3d')}
                   className={`text-[13px] font-semibold pb-0.5 border-b-2 transition-colors cursor-pointer ${
                     rightPanelTab === '3d'
@@ -250,6 +239,17 @@ export function OverviewPage({
                   }`}
                 >
                   3D Pack Model
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRightPanelTab('health')}
+                  className={`text-[13px] font-semibold pb-0.5 border-b-2 transition-colors cursor-pointer ${
+                    rightPanelTab === 'health'
+                      ? 'border-[#356AE6] text-[#101B2D]'
+                      : 'border-transparent text-[#8492A6] hover:text-[#536278]'
+                  }`}
+                >
+                  Fleet Health
                 </button>
               </div>
 
