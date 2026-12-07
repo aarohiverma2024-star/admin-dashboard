@@ -32,17 +32,32 @@ export function LocationMap({ battery }: LocationMapProps) {
       scrollWheelZoom: false,
     });
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      maxZoom: 19,
-    }).addTo(map);
+    const primary = L.tileLayer(
+      'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+      {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        subdomains: 'abcd',
+        maxZoom: 19,
+      }
+    );
 
-    // Last trip route polyline + Start/End markers
+    let fallbackAdded = false;
+    primary.on('tileerror', () => {
+      if (!fallbackAdded) {
+        fallbackAdded = true;
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors',
+          maxZoom: 19,
+        }).addTo(map);
+      }
+    });
+    primary.addTo(map);
+
     if (location.lastTripRoute.length > 1) {
       L.polyline(location.lastTripRoute, {
-        color: '#356AE6',
+        color: '#3B82F6',
         weight: 3.5,
-        opacity: 0.8,
+        opacity: 0.85,
         dashArray: '6, 6',
       }).addTo(map);
 
@@ -50,7 +65,7 @@ export function LocationMap({ battery }: LocationMapProps) {
       L.circleMarker(startPt, {
         radius: 6,
         color: '#10B981',
-        fillColor: '#FFFFFF',
+        fillColor: '#0B1220',
         fillOpacity: 1,
         weight: 3,
       })
@@ -58,36 +73,37 @@ export function LocationMap({ battery }: LocationMapProps) {
         .addTo(map);
     }
 
-    // GPS Accuracy circle
     L.circle([location.lat, location.lng], {
-      radius: location.accuracyMeters,
-      color: '#356AE6',
-      fillColor: '#356AE6',
-      fillOpacity: 0.14,
+      radius: Math.max(40, location.accuracyMeters * 2),
+      color: '#3B82F6',
+      fillColor: '#3B82F6',
+      fillOpacity: 0.16,
       weight: 1.5,
     }).addTo(map);
 
-    // Trip End / Last-Known Position marker
-    const markerColor = location.isLiveFix ? '#356AE6' : '#64748B';
-    const marker = L.circleMarker([location.lat, location.lng], {
-      radius: 8,
-      color: '#FFFFFF',
-      fillColor: markerColor,
-      fillOpacity: 1,
-      weight: 3,
-    }).addTo(map);
+    const color = location.isLiveFix ? '#3B82F6' : '#64748B';
+    const beacon = L.divIcon({
+      className: '',
+      iconSize: [20, 20],
+      iconAnchor: [10, 10],
+      html: `<div class="nmc-gps-beacon" style="width:20px;height:20px;color:${color}">
+        ${location.isLiveFix ? `<span class="nmc-gps-beacon-ring" style="background:${color};opacity:0.45"></span>` : ''}
+        <span class="nmc-gps-beacon-core" style="width:12px;height:12px;background:${color}"></span>
+      </div>`,
+    });
 
-    marker.bindPopup(
-      `<div style="font-size:12px;line-height:1.45">
-        <strong>${battery.id}</strong> · Trip End / ${location.isLiveFix ? 'Last Fix (Illustrative)' : 'Offline Last Known'}<br/>
-        ${location.hubName}, ${location.city}<br/>
-        <span style="color:#64748B">Accuracy: ±${location.accuracyMeters} m</span>
-      </div>`
-    );
+    L.marker([location.lat, location.lng], { icon: beacon })
+      .bindPopup(
+        `<div style="font-size:12px;line-height:1.45">
+          <strong>${battery.id}</strong> · ${location.isLiveFix ? 'Last Fix (Illustrative)' : 'Offline · Last Known'}<br/>
+          ${location.hubName}, ${location.city}<br/>
+          <span style="color:#94A3B8">Accuracy: ±${location.accuracyMeters} m</span>
+        </div>`
+      )
+      .addTo(map);
 
     if (location.lastTripRoute.length > 1) {
-      const bounds = L.latLngBounds(location.lastTripRoute);
-      map.fitBounds(bounds, { padding: [36, 36], maxZoom: 15 });
+      map.fitBounds(L.latLngBounds(location.lastTripRoute), { padding: [36, 36], maxZoom: 15 });
     }
 
     const timer = window.setTimeout(() => map.invalidateSize(), 150);
@@ -135,21 +151,19 @@ export function LocationMap({ battery }: LocationMapProps) {
   return (
     <div
       ref={wrapperRef}
-      className={`bg-white border border-[#E4E9F1] rounded-xl p-4 space-y-3 ${
-        isFullscreen ? 'fixed inset-0 z-[80] rounded-none flex flex-col' : ''
+      className={`nmc-panel rounded-xl p-4 space-y-3 ${
+        isFullscreen ? 'fixed inset-0 z-[80] rounded-none bg-[#080B12] flex flex-col' : ''
       }`}
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <MapPin className="w-4 h-4 text-[#356AE6]" />
-          <h4 className="text-sm font-semibold text-[#101B2D]">
-            Location &amp; Last Trip Map
-          </h4>
+          <MapPin className="w-4 h-4 text-[#60A5FA]" />
+          <h4 className="text-[13px] font-semibold text-white">Location &amp; Last Trip Map</h4>
           <span
-            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+            className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
               location.isLiveFix
-                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                : 'bg-slate-200 text-slate-700'
+                ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                : 'bg-slate-700/60 text-slate-300'
             }`}
           >
             {location.isLiveFix ? 'Last Fix (Illustrative)' : 'Offline · Last Known'}
@@ -160,7 +174,7 @@ export function LocationMap({ battery }: LocationMapProps) {
           <button
             type="button"
             onClick={handleCenterOnBattery}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#E4E9F1] bg-white hover:bg-slate-50 text-[11px] font-medium text-[#101B2D] cursor-pointer"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-[11px] font-medium text-slate-200 cursor-pointer"
           >
             <Crosshair className="w-3 h-3" />
             Centre
@@ -168,7 +182,7 @@ export function LocationMap({ battery }: LocationMapProps) {
           <button
             type="button"
             onClick={handleFitRoute}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-[#E4E9F1] bg-white hover:bg-slate-50 text-[11px] font-medium text-[#101B2D] cursor-pointer"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-[11px] font-medium text-slate-200 cursor-pointer"
           >
             <Route className="w-3 h-3" />
             Route
@@ -176,7 +190,7 @@ export function LocationMap({ battery }: LocationMapProps) {
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="p-1 rounded-md border border-[#E4E9F1] bg-white hover:bg-slate-50 text-[#5B6B82] cursor-pointer"
+            className="p-1 rounded bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-slate-300 cursor-pointer"
             title="Toggle fullscreen"
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -184,65 +198,43 @@ export function LocationMap({ battery }: LocationMapProps) {
         </div>
       </div>
 
-      {/* Interactive Leaflet Map */}
       <div
-        className={`relative rounded-lg overflow-hidden border border-[#E4E9F1] bg-slate-100 ${
-          isFullscreen ? 'flex-1 min-h-[340px]' : 'h-[260px]'
+        className={`relative rounded-lg overflow-hidden border border-white/[0.08] bg-[#0A0F1A] ${
+          isFullscreen ? 'flex-1 min-h-[360px]' : 'h-[270px]'
         }`}
       >
         <div ref={mapContainerRef} className="w-full h-full" />
       </div>
 
-      {/* Legend + Metadata */}
-      <div className="flex items-center justify-between flex-wrap gap-2 text-[11px] text-[#5B6B82]">
-        <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full border-2 border-[#10B981] bg-white" />
-            Trip Start
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#356AE6]" />
-            Trip End / Last Known
-          </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#356AE6]/20 border border-[#356AE6]" />
-            Accuracy (±{location.accuracyMeters} m)
-          </span>
-        </div>
-        <span className="text-[#8795A8] tabular-nums">
-          Last updated: {formatDateTimeIST(location.lastGnssFixIso)}
-        </span>
-      </div>
-
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-        <div className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#EEF2F7]">
-          <div className="text-[11px] text-[#8795A8]">Last Known Location</div>
-          <div className="font-semibold text-[#101B2D] mt-0.5">{location.hubName}</div>
-          <div className="text-[11px] text-[#5B6B82]">{location.city}</div>
+        <div className="p-2.5 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+          <div className="text-[10.5px] text-slate-500">Last Known Location</div>
+          <div className="font-semibold text-white mt-0.5">{location.hubName}</div>
+          <div className="text-[11px] text-slate-400">{location.city}</div>
         </div>
 
-        <div className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#EEF2F7]">
-          <div className="flex items-center gap-1 text-[11px] text-[#8795A8]">
+        <div className="p-2.5 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+          <div className="flex items-center gap-1 text-[10.5px] text-slate-500">
             <Crosshair className="w-3 h-3" />
             <span>GPS Coordinates (Illustrative)</span>
           </div>
-          <div className="font-mono font-medium text-[#101B2D] mt-0.5 tabular-nums">
+          <div className="font-mono font-medium text-white mt-0.5 tabular-nums">
             {location.lat.toFixed(5)}, {location.lng.toFixed(5)}
           </div>
-          <div className="text-[11px] text-[#5B6B82] tabular-nums">
+          <div className="text-[11px] text-slate-400 tabular-nums">
             Accuracy circle: ±{location.accuracyMeters} m
           </div>
         </div>
 
-        <div className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#EEF2F7]">
-          <div className="flex items-center gap-1 text-[11px] text-[#8795A8]">
+        <div className="p-2.5 rounded-lg bg-white/[0.03] border border-white/[0.06]">
+          <div className="flex items-center gap-1 text-[10.5px] text-slate-500">
             <Radio className="w-3 h-3" />
             <span>Last GNSS Fix (IST)</span>
           </div>
-          <div className="font-semibold text-[#101B2D] mt-0.5 tabular-nums">
+          <div className="font-semibold text-white mt-0.5 tabular-nums">
             {formatDateTimeIST(location.lastGnssFixIso)}
           </div>
-          <div className="text-[11px] text-[#5B6B82]">Reported every 1 min while awake</div>
+          <div className="text-[11px] text-slate-400">Reported every 1 min while awake</div>
         </div>
       </div>
     </div>
