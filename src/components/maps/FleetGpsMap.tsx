@@ -119,7 +119,7 @@ export function FleetGpsMap({
     });
 
     const primaryLayer = L.tileLayer(
-      'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+      'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
       {
         attribution: '&copy; OpenStreetMap &copy; CARTO',
         subdomains: 'abcd',
@@ -201,10 +201,10 @@ export function FleetGpsMap({
       } else {
         const marker = L.circleMarker([b.location.lat, b.location.lng], {
           radius: 5.5,
-          color: '#0B1220',
+          color: '#FFFFFF',
           fillColor: color,
-          fillOpacity: st === 'offline' ? 0.55 : 0.9,
-          weight: 1.5,
+          fillOpacity: st === 'offline' ? 0.55 : 0.92,
+          weight: 2,
         });
         marker.bindTooltip(
           `<div style="font-size:11px;line-height:1.4"><strong>${b.id}</strong> · ${STATUS_META[st].label}<br/>SOC ${b.soc}% · ${b.location.city}</div>`,
@@ -270,23 +270,21 @@ export function FleetGpsMap({
     <section
       ref={wrapperRef}
       className={`nmc-panel rounded-xl overflow-hidden flex flex-col ${
-        isFullscreen ? 'fixed inset-0 z-[75] rounded-none bg-[#080B12]' : ''
+        isFullscreen ? 'fixed inset-0 z-[75] rounded-none bg-white' : ''
       }`}
     >
-      {/* Top Bar */}
-      <div className="px-4 py-2.5 border-b border-white/[0.07] flex flex-col gap-2">
+      {/* Clean Light Header */}
+      <div className="px-4 py-3 border-b border-[#EFF2F7] flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 flex-wrap">
             <Radio className="w-3.5 h-3.5 text-[#10B981]" />
-            <h2 className="text-[13px] font-semibold text-white">{title}</h2>
-            <span className="px-2 py-0.5 rounded bg-white/[0.06] border border-white/[0.08] text-[10px] font-medium text-slate-300">
-              Illustrative GPS · 1-min fix
-            </span>
+            <h2 className="text-[13.5px] font-semibold text-[#101B2D]">{title}</h2>
+            <span className="text-[11px] text-[#8492A6]">Illustrative · 1-min fix</span>
           </div>
 
           <div className="flex items-center gap-1.5">
-            <div className="relative w-40 sm:w-48">
-              <Search className="w-3 h-3 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
+            <div className="relative w-36 sm:w-44">
+              <Search className="w-3 h-3 text-[#8492A6] absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchId}
@@ -303,14 +301,14 @@ export function FleetGpsMap({
                     });
                   }
                 }}
-                placeholder="Find ID or city..."
-                className="w-full h-7 pl-7 pr-6 rounded-md bg-white/[0.05] border border-white/[0.08] text-[11.5px] text-white placeholder:text-slate-500 focus:outline-none focus:border-[#356AE6]"
+                placeholder="Find ID..."
+                className="w-full h-7 pl-7 pr-6 rounded-md bg-[#F6F8FB] border border-[#E6EAF0] text-[11.5px] text-[#101B2D] placeholder:text-[#8492A6] focus:outline-none focus:bg-white focus:border-[#356AE6]"
               />
               {searchId && (
                 <button
                   type="button"
                   onClick={() => setSearchId('')}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#8492A6] hover:text-[#101B2D]"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -320,7 +318,7 @@ export function FleetGpsMap({
             <button
               type="button"
               onClick={handleFitFleet}
-              className="inline-flex items-center gap-1 h-7 px-2 rounded-md bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-[11px] font-medium text-slate-300 hover:text-white cursor-pointer"
+              className="inline-flex items-center gap-1 h-7 px-2 rounded-md bg-white hover:bg-[#F6F8FB] border border-[#E6EAF0] text-[11px] font-medium text-[#536278] hover:text-[#101B2D] cursor-pointer"
               title="View all India hubs"
             >
               <Crosshair className="w-3 h-3" />
@@ -330,7 +328,7 @@ export function FleetGpsMap({
             <button
               type="button"
               onClick={toggleFullscreen}
-              className="p-1.5 rounded-md bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-slate-300 hover:text-white cursor-pointer"
+              className="p-1.5 rounded-md bg-white hover:bg-[#F6F8FB] border border-[#E6EAF0] text-[#536278] hover:text-[#101B2D] cursor-pointer"
               title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen map'}
             >
               {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -348,8 +346,8 @@ export function FleetGpsMap({
                 onClick={() => handleCityFly(c)}
                 className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   activeCity === c.label
-                    ? 'bg-[#356AE6] text-white'
-                    : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
+                    ? 'bg-[#101B2D] text-white'
+                    : 'text-[#536278] hover:text-[#101B2D] hover:bg-[#F6F8FB]'
                 }`}
               >
                 {c.label}
@@ -367,8 +365,8 @@ export function FleetGpsMap({
                   onClick={() => setStatusFilter(st)}
                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium transition-colors whitespace-nowrap cursor-pointer ${
                     active
-                      ? 'bg-white/[0.14] text-white'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.05]'
+                      ? 'bg-[#EFF4FF] text-[#2857C8]'
+                      : 'text-[#8492A6] hover:text-[#101B2D] hover:bg-[#F6F8FB]'
                   }`}
                 >
                   {st !== 'all' && (
@@ -385,60 +383,60 @@ export function FleetGpsMap({
         </div>
       </div>
 
-      {/* Interactive Dark Cartography Map */}
+      {/* Light Cartography Map */}
       <div
-        className={`relative w-full bg-[#0A0F1A] ${
+        className={`relative w-full bg-[#EEF2F7] ${
           isFullscreen ? 'flex-1 min-h-[460px]' : heightClass
         }`}
       >
         <div ref={mapHostRef} className="w-full h-full" />
 
-        {/* Selected Battery Floating Telemetry HUD */}
+        {/* Clean White Floating Selected Battery Card */}
         {focusedBattery && (
-          <div className="animate-popover-in absolute bottom-3 left-3 z-[400] w-[300px] max-w-[calc(100%-24px)] bg-[#0B1220]/92 backdrop-blur-md border border-white/[0.12] rounded-xl shadow-2xl p-3 space-y-2.5">
+          <div className="animate-popover-in absolute bottom-3 left-3 z-[400] w-[288px] max-w-[calc(100%-24px)] bg-white/95 backdrop-blur-sm border border-[#E6EAF0] rounded-xl shadow-lg p-3 space-y-2.5">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-mono font-semibold text-xs text-white">
+                  <span className="font-mono font-semibold text-xs text-[#101B2D]">
                     {focusedBattery.id}
                   </span>
                   <StatusBadge
                     status={getEffectiveStatus(focusedBattery, lowThresholdPct)}
                   />
                 </div>
-                <div className="text-[11px] text-slate-400 mt-0.5">
+                <div className="text-[11px] text-[#536278] mt-0.5">
                   {focusedBattery.location.hubName}, {focusedBattery.location.city}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setFocusedId(null)}
-                className="p-0.5 rounded text-slate-500 hover:text-white cursor-pointer"
+                className="p-0.5 rounded text-[#8492A6] hover:text-[#101B2D] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
 
             <div className="grid grid-cols-3 gap-1.5 text-[11px] tabular-nums">
-              <div className="p-1.5 rounded-md bg-white/[0.04] border border-white/[0.06]">
-                <div className="text-[9.5px] text-slate-500">SOC</div>
-                <div className="font-semibold text-white">{focusedBattery.soc}%</div>
+              <div className="p-1.5 rounded-md bg-[#F6F8FB]">
+                <div className="text-[9.5px] text-[#8492A6]">SOC</div>
+                <div className="font-semibold text-[#101B2D]">{focusedBattery.soc}%</div>
               </div>
-              <div className="p-1.5 rounded-md bg-white/[0.04] border border-white/[0.06]">
-                <div className="text-[9.5px] text-slate-500">Terminal V</div>
-                <div className="font-semibold text-white">
+              <div className="p-1.5 rounded-md bg-[#F6F8FB]">
+                <div className="text-[9.5px] text-[#8492A6]">Terminal V</div>
+                <div className="font-semibold text-[#101B2D]">
                   {formatVoltage(focusedBattery.terminalVoltage)}
                 </div>
               </div>
-              <div className="p-1.5 rounded-md bg-white/[0.04] border border-white/[0.06]">
-                <div className="text-[9.5px] text-slate-500">Current</div>
-                <div className="font-semibold text-white">
+              <div className="p-1.5 rounded-md bg-[#F6F8FB]">
+                <div className="text-[9.5px] text-[#8492A6]">Current</div>
+                <div className="font-semibold text-[#101B2D]">
                   {formatCurrent(focusedBattery.current)}
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-[10.5px] text-slate-400 tabular-nums">
+            <div className="flex items-center justify-between text-[10.5px] text-[#8492A6] tabular-nums">
               <span>
                 {focusedBattery.location.lat.toFixed(4)}, {focusedBattery.location.lng.toFixed(4)}
               </span>
@@ -449,7 +447,7 @@ export function FleetGpsMap({
               <button
                 type="button"
                 onClick={handleCentreFocused}
-                className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-md bg-white/[0.06] hover:bg-white/[0.11] text-[11px] font-medium text-slate-200 cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-md border border-[#E6EAF0] bg-white hover:bg-[#F6F8FB] text-[11px] font-medium text-[#101B2D] cursor-pointer"
               >
                 <Crosshair className="w-3 h-3" />
                 Centre
@@ -457,18 +455,17 @@ export function FleetGpsMap({
               <button
                 type="button"
                 onClick={() => onSelectBattery(focusedBattery.id)}
-                className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-md bg-[#356AE6] hover:bg-[#4779EC] text-[11px] font-semibold text-white cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-md bg-[#356AE6] hover:bg-[#2857C8] text-[11px] font-semibold text-white cursor-pointer"
               >
                 <Eye className="w-3 h-3" />
-                Inspect Pack
+                Inspect
               </button>
             </div>
           </div>
         )}
 
-        {/* Bottom-right live timestamp pill */}
-        <div className="absolute bottom-3 right-3 z-[400] px-2.5 py-1 rounded-md bg-[#0B1220]/85 backdrop-blur-md border border-white/[0.08] text-[10px] text-slate-400 tabular-nums pointer-events-none hidden sm:block">
-          {filtered.length} packs · Updated {formatDateTimeIST(lastUpdatedIso)}
+        <div className="absolute bottom-3 right-3 z-[400] px-2.5 py-1 rounded-md bg-white/90 border border-[#E6EAF0] text-[10px] text-[#536278] tabular-nums pointer-events-none hidden sm:block">
+          {filtered.length} packs · {formatDateTimeIST(lastUpdatedIso)}
         </div>
       </div>
     </section>

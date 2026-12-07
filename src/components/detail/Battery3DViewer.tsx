@@ -307,7 +307,7 @@ export function Battery3DViewer({
     if (!host) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#090E18');
+    scene.background = new THREE.Color('#F1F5F9');
 
     const width = host.clientWidth || 640;
     const height = host.clientHeight || 380;
@@ -365,14 +365,13 @@ export function Battery3DViewer({
     statusGlowLight.position.set(1.8, 0.9, 0.5);
     scene.add(statusGlowLight);
 
-    // Subtle dark studio floor grid
-    const grid = new THREE.GridHelper(14, 28, '#1E293B', '#111827');
+    const grid = new THREE.GridHelper(14, 28, '#CBD5E1', '#E2E8F0');
     grid.position.y = -0.9;
     scene.add(grid);
 
     const shadowPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(14, 14),
-      new THREE.ShadowMaterial({ opacity: 0.45 })
+      new THREE.ShadowMaterial({ opacity: 0.14 })
     );
     shadowPlane.rotation.x = -Math.PI / 2;
     shadowPlane.position.y = -0.89;
@@ -754,6 +753,11 @@ export function Battery3DViewer({
       const activeId = selectedPartRef.current;
       const curStatus = statusRef.current;
 
+      const targetBg = isTech ? '#0F172A' : '#F1F5F9';
+      if (scene.background instanceof THREE.Color) {
+        scene.background.lerp(new THREE.Color(targetBg), 0.12);
+      }
+
       // Animate HV energy flow orbs
       const showFlow = curStatus === 'charging' || curStatus === 'discharging';
       const dir = curStatus === 'charging' ? -1 : 1; // into terminal vs out of terminal
@@ -841,18 +845,20 @@ export function Battery3DViewer({
   return (
     <div
       ref={wrapperRef}
-      className={`nmc-panel rounded-xl overflow-hidden flex flex-col ${
-        isFullscreen ? 'fixed inset-0 z-[80] rounded-none bg-[#090E18]' : ''
-      }`}
+      className={`bg-white flex flex-col overflow-hidden ${
+        compactHero && !isFullscreen
+          ? ''
+          : 'nmc-panel rounded-xl'
+      } ${isFullscreen ? 'fixed inset-0 z-[80] rounded-none bg-white' : ''}`}
     >
       {/* Top Toolbar */}
-      <div className="px-4 py-2.5 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-2">
+      <div className="px-4 py-2.5 border-b border-[#EFF2F7] flex flex-wrap items-center justify-between gap-2 bg-white">
         <div className="flex items-center gap-2 flex-wrap">
-          <Box className="w-4 h-4 text-[#60A5FA]" />
-          <h4 className="text-[13px] font-semibold text-white">
-            3D Battery Pack Digital Twin
+          <Box className="w-4 h-4 text-[#356AE6]" />
+          <h4 className="text-[13px] font-semibold text-[#101B2D]">
+            3D Battery Pack Inspection
           </h4>
-          <span className="px-2 py-0.5 rounded bg-white/[0.06] border border-white/[0.08] text-slate-300 text-[10px] font-medium">
+          <span className="px-2 py-0.5 rounded bg-slate-100 text-[#536278] text-[10px] font-medium">
             Illustrative 3D Model
           </span>
         </div>
@@ -864,7 +870,7 @@ export function Battery3DViewer({
             className={`inline-flex items-center gap-1 h-7 px-2.5 rounded-md text-[11.5px] font-medium border transition-colors cursor-pointer ${
               exploded
                 ? 'bg-[#356AE6] text-white border-[#356AE6]'
-                : 'bg-white/[0.04] text-slate-300 border-white/[0.08] hover:bg-white/[0.08] hover:text-white'
+                : 'bg-white text-[#536278] border-[#E6EAF0] hover:bg-[#F6F8FB] hover:text-[#101B2D]'
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
@@ -878,29 +884,29 @@ export function Battery3DViewer({
             }
             className={`inline-flex items-center gap-1 h-7 px-2.5 rounded-md text-[11.5px] font-medium border transition-colors cursor-pointer ${
               renderMode === 'technical'
-                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                : 'bg-white/[0.04] text-slate-300 border-white/[0.08] hover:bg-white/[0.08] hover:text-white'
+                ? 'bg-[#101B2D] text-white border-[#101B2D]'
+                : 'bg-white text-[#536278] border-[#E6EAF0] hover:bg-[#F6F8FB] hover:text-[#101B2D]'
             }`}
           >
             <Cpu className="w-3.5 h-3.5" />
-            <span>{renderMode === 'technical' ? 'X-Ray Active' : 'X-Ray'}</span>
+            <span>{renderMode === 'technical' ? 'X-Ray' : 'Technical'}</span>
           </button>
 
           {onOpenFullDetails && (
             <button
               type="button"
               onClick={onOpenFullDetails}
-              className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md bg-white/[0.06] hover:bg-[#356AE6] text-slate-200 hover:text-white text-[11.5px] font-medium transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md bg-[#EFF4FF] hover:bg-[#356AE6] text-[#2857C8] hover:text-white text-[11.5px] font-medium transition-colors cursor-pointer"
             >
               <Sparkles className="w-3 h-3" />
-              <span>Inspect</span>
+              <span>Details</span>
             </button>
           )}
 
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="p-1.5 rounded-md border border-white/[0.08] bg-white/[0.04] hover:bg-white/[0.09] text-slate-300 hover:text-white cursor-pointer"
+            className="p-1.5 rounded-md border border-[#E6EAF0] bg-white hover:bg-[#F6F8FB] text-[#536278] hover:text-[#101B2D] cursor-pointer"
             title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen 3D inspection'}
           >
             {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
@@ -914,18 +920,16 @@ export function Battery3DViewer({
           compactHero && !isFullscreen ? '' : 'lg:grid-cols-12'
         } ${isFullscreen ? 'flex-1 min-h-0' : ''}`}
       >
-        {/* 3D Viewport */}
         <div
           className={`${
-            compactHero && !isFullscreen ? 'h-[340px]' : 'lg:col-span-8 h-[370px] sm:h-[420px]'
-          } relative bg-[#090E18] ${isFullscreen ? 'h-full min-h-[460px]' : ''}`}
+            compactHero && !isFullscreen ? 'h-[310px]' : 'lg:col-span-8 h-[360px] sm:h-[400px]'
+          } relative bg-[#F1F5F9] ${isFullscreen ? 'h-full min-h-[460px]' : ''}`}
         >
           <div
             ref={canvasHostRef}
             className="w-full h-full touch-none cursor-grab active:cursor-grabbing"
           />
 
-          {/* Projected Exploded Labels */}
           {exploded && (
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
               {labels.map(
@@ -938,10 +942,10 @@ export function Battery3DViewer({
                       style={{
                         transform: `translate(-50%, -50%) translate(${lbl.x}px, ${lbl.y}px)`,
                       }}
-                      className={`pointer-events-auto absolute top-0 left-0 px-2 py-0.5 rounded text-[10px] font-medium border backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`pointer-events-auto absolute top-0 left-0 px-2 py-0.5 rounded text-[10px] font-medium border shadow-xs transition-colors cursor-pointer whitespace-nowrap ${
                         selectedPartId === lbl.id
-                          ? 'bg-[#356AE6] text-white border-[#60A5FA]'
-                          : 'bg-[#0B1220]/85 text-slate-200 border-white/15 hover:border-[#60A5FA]'
+                          ? 'bg-[#356AE6] text-white border-[#356AE6]'
+                          : 'bg-white/95 text-[#101B2D] border-[#CBD5E1] hover:border-[#356AE6]'
                       }`}
                     >
                       {lbl.name}
@@ -951,14 +955,12 @@ export function Battery3DViewer({
             </div>
           )}
 
-          {/* Top-left subtle HUD hint */}
-          <div className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#0B1220]/75 backdrop-blur-md border border-white/[0.08] text-[10.5px] text-slate-400 pointer-events-none">
-            360° Orbit · Scroll Zoom · Click Component
+          <div className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-white/85 backdrop-blur-xs border border-[#E6EAF0] text-[10.5px] text-[#536278] pointer-events-none">
+            360° Orbit · Scroll Zoom · Click Part
           </div>
 
-          {/* Bottom Camera Preset Strip */}
           <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
-            <div className="pointer-events-auto flex items-center gap-0.5 p-1 rounded-lg bg-[#0B1220]/85 backdrop-blur-md border border-white/[0.09] overflow-x-auto max-w-full">
+            <div className="pointer-events-auto flex items-center gap-0.5 p-1 rounded-lg bg-white/90 backdrop-blur-xs border border-[#E6EAF0] shadow-xs overflow-x-auto max-w-full">
               {(
                 [
                   { id: 'iso', label: 'Reset' },
@@ -974,7 +976,7 @@ export function Battery3DViewer({
                   key={p.id}
                   type="button"
                   onClick={() => applyCameraPreset(p.id)}
-                  className="px-2 py-1 rounded text-[11px] font-medium text-slate-300 hover:bg-white/[0.09] hover:text-white transition-colors cursor-pointer shrink-0 inline-flex items-center gap-1"
+                  className="px-2 py-1 rounded text-[11px] font-medium text-[#536278] hover:bg-[#F6F8FB] hover:text-[#101B2D] transition-colors cursor-pointer shrink-0 inline-flex items-center gap-1"
                 >
                   {p.id === 'iso' && <RotateCcw className="w-3 h-3" />}
                   {p.label}
@@ -982,11 +984,11 @@ export function Battery3DViewer({
               ))}
             </div>
 
-            <div className="pointer-events-auto hidden sm:flex items-center gap-0.5 p-1 rounded-lg bg-[#0B1220]/85 backdrop-blur-md border border-white/[0.09]">
+            <div className="pointer-events-auto hidden sm:flex items-center gap-0.5 p-1 rounded-lg bg-white/90 backdrop-blur-xs border border-[#E6EAF0] shadow-xs">
               <button
                 type="button"
                 onClick={() => handleZoom(0.82)}
-                className="p-1.5 rounded text-slate-300 hover:bg-white/[0.09] hover:text-white cursor-pointer"
+                className="p-1.5 rounded text-[#536278] hover:bg-[#F6F8FB] hover:text-[#101B2D] cursor-pointer"
                 title="Zoom in"
               >
                 <ZoomIn className="w-3.5 h-3.5" />
@@ -994,7 +996,7 @@ export function Battery3DViewer({
               <button
                 type="button"
                 onClick={() => handleZoom(1.22)}
-                className="p-1.5 rounded text-slate-300 hover:bg-white/[0.09] hover:text-white cursor-pointer"
+                className="p-1.5 rounded text-[#536278] hover:bg-[#F6F8FB] hover:text-[#101B2D] cursor-pointer"
                 title="Zoom out"
               >
                 <ZoomOut className="w-3.5 h-3.5" />
@@ -1003,40 +1005,39 @@ export function Battery3DViewer({
           </div>
         </div>
 
-        {/* Component Information Inspector (Full Drawer or Fullscreen Mode) */}
         {(!compactHero || isFullscreen) && (
-          <div className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-white/[0.07] bg-[#0D1320] p-4 flex flex-col justify-between gap-4 overflow-y-auto">
+          <div className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-[#EFF2F7] bg-white p-4 flex flex-col justify-between gap-4 overflow-y-auto">
             <div className="space-y-3">
               <div>
-                <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#60A5FA]">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#356AE6]">
                   {selectedMeta.category}
                 </div>
-                <h5 className="text-sm font-semibold text-white mt-0.5">
+                <h5 className="text-sm font-semibold text-[#101B2D] mt-0.5">
                   {selectedMeta.name}
                 </h5>
-                <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                <p className="text-xs text-[#536278] mt-1 leading-relaxed">
                   {selectedMeta.description}
                 </p>
               </div>
 
-              <div className="space-y-1.5 pt-2 border-t border-white/[0.06]">
+              <div className="space-y-1.5 pt-2 border-t border-[#EFF2F7]">
                 {contextNotes.map((row) => (
                   <div
                     key={row.k}
-                    className="flex items-center justify-between gap-2 text-xs py-1.5 px-2.5 rounded-md bg-white/[0.03] border border-white/[0.04]"
+                    className="flex items-center justify-between gap-2 text-xs py-1.5 px-2.5 rounded-md bg-[#F6F8FB]"
                   >
-                    <span className="text-slate-400">{row.k}</span>
-                    <span className="font-medium text-slate-100 tabular-nums text-right">
+                    <span className="text-[#536278]">{row.k}</span>
+                    <span className="font-medium text-[#101B2D] tabular-nums text-right">
                       {row.v}
                     </span>
                   </div>
                 ))}
               </div>
 
-              <div className="pt-2 border-t border-white/[0.06]">
-                <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400 mb-2">
+              <div className="pt-2 border-t border-[#EFF2F7]">
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#8492A6] mb-2">
                   <Eye className="w-3.5 h-3.5" />
-                  <span>Inspectable Components ({PART_CATALOG.length})</span>
+                  <span>Components ({PART_CATALOG.length})</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {PART_CATALOG.map((part) => (
@@ -1046,8 +1047,8 @@ export function Battery3DViewer({
                       onClick={() => setSelectedPartId(part.id)}
                       className={`px-2 py-1 rounded text-[11px] font-medium border transition-colors cursor-pointer ${
                         selectedPartId === part.id
-                          ? 'bg-[#356AE6]/20 border-[#356AE6] text-[#93C5FD]'
-                          : 'bg-white/[0.03] border-white/[0.07] text-slate-400 hover:text-white'
+                          ? 'bg-[#EFF4FF] border-[#356AE6] text-[#2857C8]'
+                          : 'bg-white border-[#E6EAF0] text-[#536278] hover:text-[#101B2D]'
                       }`}
                     >
                       {part.name.split(' & ')[0]}
@@ -1057,29 +1058,26 @@ export function Battery3DViewer({
               </div>
             </div>
 
-            <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-[10.5px] text-slate-500">
-              <span>GLB/GLTF ready · Illustrative</span>
+            <div className="pt-2 border-t border-[#EFF2F7] flex items-center justify-between text-[10.5px] text-[#8492A6]">
+              <span>GLB/GLTF ready</span>
               <span className="tabular-nums">{formatDateTimeIST(battery.lastUpdatedIso)}</span>
             </div>
           </div>
         )}
       </div>
 
-      {/* Compact Hero Selected Component Footer Bar */}
       {compactHero && !isFullscreen && (
-        <div className="px-4 py-2.5 border-t border-white/[0.07] bg-[#0B101B] flex items-center justify-between gap-3 text-xs">
+        <div className="px-4 py-2.5 border-t border-[#EFF2F7] bg-[#FAFBFD] flex items-center justify-between gap-3 text-xs">
           <div className="min-w-0 truncate">
-            <span className="text-[#60A5FA] font-medium">{selectedMeta.name}:</span>{' '}
-            <span className="text-slate-400">
+            <span className="text-[#101B2D] font-medium">{selectedMeta.name}:</span>{' '}
+            <span className="text-[#536278]">
               {contextNotes
                 .slice(0, 2)
                 .map((c) => `${c.k} ${c.v}`)
                 .join(' · ')}
             </span>
           </div>
-          <span className="text-[10.5px] text-slate-500 shrink-0 tabular-nums">
-            GLB/GLTF ready
-          </span>
+          <span className="text-[10.5px] text-[#8492A6] shrink-0">GLB/GLTF ready</span>
         </div>
       )}
     </div>
