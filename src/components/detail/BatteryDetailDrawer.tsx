@@ -1,23 +1,39 @@
 import { useEffect, useState } from 'react';
 import {
   Activity,
+  Box,
   FileText,
+  Info,
+  LayoutGrid,
   MapPin,
+  Smartphone,
   UserCog,
   UserPlus,
   X,
 } from 'lucide-react';
 import { BatteryEvent, BatteryPack } from '../../types/battery';
-import { formatDateTimeIST, getEffectiveStatus } from '../../utils/formatters';
-import { StatusBadge } from '../common/StatusBadge';
+import {
+  formatDateTimeIST,
+  formatKm,
+  getEffectiveStatus,
+  getSimStatus,
+} from '../../utils/formatters';
+import { SimStatusBadge, StatusBadge } from '../common/StatusBadge';
 import { TelemetryCard } from './TelemetryCard';
+import { Battery3DViewer } from './Battery3DViewer';
 import { ChargeHistoryChart } from './ChargeHistoryChart';
 import { OdometerCard } from './OdometerCard';
 import { LocationMap } from './LocationMap';
 import { SIMManagementCard } from './SIMManagementCard';
 import { EventLog } from './EventLog';
 
-type DrawerTab = 'telemetry' | 'location' | 'sim-events';
+type DrawerTab =
+  | 'overview'
+  | '3d-inspection'
+  | 'telemetry'
+  | 'location'
+  | 'sim'
+  | 'events';
 
 interface BatteryDetailDrawerProps {
   battery: BatteryPack | null;
@@ -36,9 +52,8 @@ export function BatteryDetailDrawer({
   onClose,
   onOpenAssignment,
 }: BatteryDetailDrawerProps) {
-  const [activeTab, setActiveTab] = useState<DrawerTab>('telemetry');
+  const [activeTab, setActiveTab] = useState<DrawerTab>('overview');
 
-  // Close on Escape key
   useEffect(() => {
     if (!battery) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -51,35 +66,47 @@ export function BatteryDetailDrawer({
   if (!battery) return null;
 
   const status = getEffectiveStatus(battery, lowThresholdPct);
+  const simStatus = getSimStatus(battery.sim.daysRemaining, simWarningDays);
   const batteryEvents = events.filter((e) => e.batteryId === battery.id);
+
+  const tabs: Array<{ id: DrawerTab; label: string; icon: typeof LayoutGrid }> = [
+    { id: 'overview', label: 'Overview', icon: LayoutGrid },
+    { id: '3d-inspection', label: '3D Inspection', icon: Box },
+    { id: 'telemetry', label: 'Telemetry', icon: Activity },
+    { id: 'location', label: 'Location & Trips', icon: MapPin },
+    { id: 'sim', label: 'SIM Management', icon: Smartphone },
+    { id: 'events', label: `Event Log (${batteryEvents.length})`, icon: FileText },
+  ];
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[#0D1626]/45 backdrop-blur-[1px]"
+        className="fixed inset-0 bg-[#0B1324]/50 backdrop-blur-[1px]"
         onClick={onClose}
       />
 
-      {/* Drawer panel (full-screen on mobile, 760px wide on desktop) */}
-      <div className="relative z-10 w-full md:w-[740px] lg:w-[820px] max-w-full h-full bg-[#F5F7FA] shadow-2xl flex flex-col border-l border-[#E4E9F1]">
+      {/* Detail Workspace Drawer */}
+      <div className="relative z-10 w-full md:w-[820px] lg:w-[940px] xl:w-[1000px] max-w-full h-full bg-[#F4F6FA] shadow-2xl flex flex-col border-l border-[#E4E9F1]">
         {/* Sticky Identity Header */}
-        <div className="bg-white border-b border-[#E4E9F1] px-5 py-4 shrink-0">
+        <div className="bg-white border-b border-[#E4E9F1] px-5 pt-4 pb-3 shrink-0">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h2 className="text-lg font-bold font-mono text-[#172338]">
+                <h2 className="text-lg font-bold font-mono text-[#101B2D]">
                   {battery.id}
                 </h2>
                 <StatusBadge status={status} size="md" />
-                <span className="text-xs text-[#8795A8]">· {battery.nickname}</span>
+                <span className="text-xs font-medium text-[#5B6B82]">
+                  {battery.nickname}
+                </span>
               </div>
 
               <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5B6B82]">
                 <div>
                   <span className="text-[#8795A8]">Customer: </span>
                   {battery.customerEmail ? (
-                    <span className="font-medium text-[#172338]">
+                    <span className="font-medium text-[#101B2D]">
                       {battery.customerName}{' '}
                       <span className="text-[#5B6B82] font-normal">
                         ({battery.customerEmail})
@@ -90,9 +117,9 @@ export function BatteryDetailDrawer({
                   )}
                 </div>
                 <div className="tabular-nums">
-                  <span className="text-[#8795A8]">Last updated: </span>
-                  <span className="font-medium text-[#172338]">
-                    {formatDateTimeIST(battery.lastUpdatedIso)}
+                  <span className="text-[#8795A8]">Last seen: </span>
+                  <span className="font-medium text-[#101B2D]">
+                    {formatDateTimeIST(battery.lastSeenIso)}
                   </span>
                 </div>
               </div>
@@ -119,7 +146,7 @@ export function BatteryDetailDrawer({
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-lg text-[#5B6B82] hover:text-[#172338] hover:bg-slate-100 cursor-pointer"
+                className="p-1.5 rounded-lg text-[#5B6B82] hover:text-[#101B2D] hover:bg-slate-100 cursor-pointer"
                 aria-label="Close battery details"
               >
                 <X className="w-5 h-5" />
@@ -127,17 +154,9 @@ export function BatteryDetailDrawer({
             </div>
           </div>
 
-          {/* Section Tabs */}
-          <div className="flex items-center gap-1 mt-4 border-t border-[#F1F4F9] pt-3">
-            {[
-              { id: 'telemetry' as const, label: 'Telemetry & Charge Graph', icon: Activity },
-              { id: 'location' as const, label: 'Odometer & Location', icon: MapPin },
-              {
-                id: 'sim-events' as const,
-                label: `SIM & Event Log (${batteryEvents.length})`,
-                icon: FileText,
-              },
-            ].map((tab) => {
+          {/* 6-Tab Workspace Navigation */}
+          <div className="flex items-center gap-1 mt-3.5 pt-3 border-t border-[#F1F4F9] overflow-x-auto">
+            {tabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
               return (
@@ -145,10 +164,10 @@ export function BatteryDetailDrawer({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                     isActive
-                      ? 'bg-[#EFF4FF] text-[#2958C7]'
-                      : 'text-[#5B6B82] hover:bg-slate-100 hover:text-[#172338]'
+                      ? 'bg-[#EFF4FF] text-[#2958C7] font-semibold'
+                      : 'text-[#5B6B82] hover:bg-slate-100 hover:text-[#101B2D]'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -159,13 +178,104 @@ export function BatteryDetailDrawer({
           </div>
         </div>
 
-        {/* Scrollable Body */}
+        {/* Scrollable Workspace Content */}
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
-          {/* Always show core Daly BMS Telemetry at top */}
-          <TelemetryCard battery={battery} status={status} />
+          {activeTab === 'overview' && (
+            <>
+              <TelemetryCard battery={battery} status={status} />
+
+              {/* PDF Engineering Definitions & Pending Confirmations */}
+              <div className="bg-white border border-[#E4E9F1] rounded-xl p-4 space-y-2.5 text-xs text-[#5B6B82]">
+                <div className="flex items-center gap-1.5 font-semibold text-[#101B2D]">
+                  <Info className="w-4 h-4 text-[#356AE6]" />
+                  <span>Daly BMS Measurement Definitions</span>
+                </div>
+                <ul className="space-y-1.5 list-disc pl-4 leading-relaxed">
+                  <li>
+                    <strong className="text-[#101B2D]">Battery SOC (%):</strong> Calculated via
+                    coulomb counting from the Daly BMS, recalibrated at rest. Target accuracy
+                    remains a <em>pending client decision</em>.
+                  </li>
+                  <li>
+                    <strong className="text-[#101B2D]">Terminal Voltage (V):</strong> Pack terminal
+                    voltage measured under load/charge by Daly BMS (distinct from resting voltage).
+                  </li>
+                  <li>
+                    <strong className="text-[#101B2D]">Current (A):</strong> Positive (+) indicates
+                    charging; negative (−) indicates discharging. Sign convention to be confirmed
+                    with Daly prior to production hardware integration.
+                  </li>
+                </ul>
+              </div>
+
+              {/* Quick Jump Summary Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('3d-inspection')}
+                  className="p-4 rounded-xl bg-white border border-[#E4E9F1] hover:border-[#356AE6]/50 text-left transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#356AE6]">
+                    <span>3D Pack Inspection</span>
+                    <Box className="w-4 h-4" />
+                  </div>
+                  <div className="text-sm font-semibold text-[#101B2D] mt-1.5">
+                    360° Interactive Model
+                  </div>
+                  <p className="text-[11px] text-[#5B6B82] mt-0.5">
+                    Orbit, explode components &amp; inspect technical x-ray →
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('location')}
+                  className="p-4 rounded-xl bg-white border border-[#E4E9F1] hover:border-[#356AE6]/50 text-left transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#5B6B82]">
+                    <span>Location &amp; Odometer</span>
+                    <MapPin className="w-4 h-4 text-[#356AE6]" />
+                  </div>
+                  <div className="text-sm font-semibold text-[#101B2D] mt-1.5 tabular-nums">
+                    {formatKm(battery.odometer.lifetimeOdometerKm)}
+                  </div>
+                  <p className="text-[11px] text-[#5B6B82] mt-0.5 truncate">
+                    {battery.location.hubName}, {battery.location.city}
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('sim')}
+                  className="p-4 rounded-xl bg-white border border-[#E4E9F1] hover:border-[#356AE6]/50 text-left transition-colors cursor-pointer"
+                >
+                  <div className="flex items-center justify-between text-xs font-semibold text-[#5B6B82]">
+                    <span>SIM Status (Admin)</span>
+                    <Smartphone className="w-4 h-4 text-[#356AE6]" />
+                  </div>
+                  <div className="mt-1.5">
+                    <SimStatusBadge
+                      status={simStatus}
+                      daysRemaining={battery.sim.daysRemaining}
+                    />
+                  </div>
+                  <p className="text-[11px] text-[#5B6B82] mt-1">
+                    {battery.sim.carrier} · Carrier API pending
+                  </p>
+                </button>
+              </div>
+            </>
+          )}
+
+          {activeTab === '3d-inspection' && (
+            <Battery3DViewer battery={battery} status={status} />
+          )}
 
           {activeTab === 'telemetry' && (
-            <ChargeHistoryChart battery={battery} />
+            <>
+              <TelemetryCard battery={battery} status={status} />
+              <ChargeHistoryChart battery={battery} />
+            </>
           )}
 
           {activeTab === 'location' && (
@@ -175,15 +285,16 @@ export function BatteryDetailDrawer({
             </>
           )}
 
-          {activeTab === 'sim-events' && (
-            <>
-              <SIMManagementCard battery={battery} simWarningDays={simWarningDays} />
-              <EventLog
-                events={batteryEvents}
-                lastUpdatedIso={battery.lastUpdatedIso}
-                compact
-              />
-            </>
+          {activeTab === 'sim' && (
+            <SIMManagementCard battery={battery} simWarningDays={simWarningDays} />
+          )}
+
+          {activeTab === 'events' && (
+            <EventLog
+              events={batteryEvents}
+              lastUpdatedIso={battery.lastUpdatedIso}
+              compact
+            />
           )}
         </div>
       </div>
