@@ -44,28 +44,26 @@ export function SearchFilters({
     filters.location !== 'all';
 
   return (
-    <div className="px-5 py-2.5 border-b border-[#EFF2F7] bg-white flex flex-wrap items-center justify-between gap-2.5">
+    <div className="px-5 py-2.5 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-2.5">
       <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
-        {/* Search */}
         <div className="relative flex-1 min-w-[200px] max-w-xs">
-          <Search className="w-3.5 h-3.5 text-[#8492A6] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={filters.search}
             onChange={(e) => onChange({ ...filters, search: e.target.value })}
             placeholder="Filter by ID, nickname or customer..."
-            className="w-full h-8 pl-8 pr-3 rounded-md bg-[#F4F6FA] border border-transparent text-[12.5px] text-[#101B2D] placeholder:text-[#8492A6] focus:outline-none focus:bg-white focus:border-[#356AE6]/50 transition-all"
+            className="w-full h-8 pl-8 pr-3 rounded-md bg-white/[0.05] border border-white/[0.07] text-[12.5px] text-white placeholder:text-slate-500 focus:outline-none focus:border-[#356AE6]"
           />
         </div>
 
-        {/* Status */}
         <select
           aria-label="Filter by battery status"
           value={filters.status}
           onChange={(e) =>
             onChange({ ...filters, status: e.target.value as BatteryStatus | 'all' })
           }
-          className="h-8 px-2.5 rounded-md bg-white border border-[#E6EAF0] text-[12px] text-[#536278] hover:border-slate-300 focus:outline-none focus:border-[#356AE6]"
+          className="h-8 px-2.5 rounded-md bg-[#0D1320] border border-white/[0.08] text-[12px] text-slate-300 focus:outline-none focus:border-[#356AE6]"
         >
           <option value="all">Status: All</option>
           <option value="charging">Charging</option>
@@ -76,12 +74,11 @@ export function SearchFilters({
           <option value="offline">Offline</option>
         </select>
 
-        {/* Customer */}
         <select
           aria-label="Filter by customer"
           value={filters.customer}
           onChange={(e) => onChange({ ...filters, customer: e.target.value })}
-          className="h-8 px-2.5 rounded-md bg-white border border-[#E6EAF0] text-[12px] text-[#536278] hover:border-slate-300 focus:outline-none focus:border-[#356AE6] max-w-[180px]"
+          className="h-8 px-2.5 rounded-md bg-[#0D1320] border border-white/[0.08] text-[12px] text-slate-300 focus:outline-none focus:border-[#356AE6] max-w-[180px]"
         >
           <option value="all">Customer: All</option>
           <option value="unassigned">Unassigned</option>
@@ -92,14 +89,13 @@ export function SearchFilters({
           ))}
         </select>
 
-        {/* SIM */}
         <select
           aria-label="Filter by SIM status"
           value={filters.simStatus}
           onChange={(e) =>
             onChange({ ...filters, simStatus: e.target.value as SimStatus | 'all' })
           }
-          className="h-8 px-2.5 rounded-md bg-white border border-[#E6EAF0] text-[12px] text-[#536278] hover:border-slate-300 focus:outline-none focus:border-[#356AE6]"
+          className="h-8 px-2.5 rounded-md bg-[#0D1320] border border-white/[0.08] text-[12px] text-slate-300 focus:outline-none focus:border-[#356AE6]"
         >
           <option value="all">SIM: All</option>
           <option value="active">Active</option>
@@ -107,12 +103,11 @@ export function SearchFilters({
           <option value="expired">Expired</option>
         </select>
 
-        {/* Location */}
         <select
           aria-label="Filter by location"
           value={filters.location}
           onChange={(e) => onChange({ ...filters, location: e.target.value })}
-          className="h-8 px-2.5 rounded-md bg-white border border-[#E6EAF0] text-[12px] text-[#536278] hover:border-slate-300 focus:outline-none focus:border-[#356AE6]"
+          className="h-8 px-2.5 rounded-md bg-[#0D1320] border border-white/[0.08] text-[12px] text-slate-300 focus:outline-none focus:border-[#356AE6]"
         >
           <option value="all">City: All</option>
           {locations.map((city) => (
@@ -126,7 +121,7 @@ export function SearchFilters({
           <button
             type="button"
             onClick={onClear}
-            className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md text-[12px] font-medium text-[#536278] hover:text-[#101B2D] hover:bg-[#F4F6FA] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md text-[12px] font-medium text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" />
             Reset
@@ -134,7 +129,7 @@ export function SearchFilters({
         )}
       </div>
 
-      <span className="text-[11.5px] text-[#8492A6] tabular-nums shrink-0">
+      <span className="text-[11.5px] text-slate-500 tabular-nums shrink-0">
         {resultCount} of {totalCount}
       </span>
     </div>

@@ -56,7 +56,7 @@ interface SimStatusBadgeProps {
 export function SimStatusBadge({ status, daysRemaining }: SimStatusBadgeProps) {
   if (status === 'expired') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11.5px] font-medium bg-red-50 text-red-700 whitespace-nowrap tabular-nums">
+      <span className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11.5px] font-medium bg-red-500/15 text-red-300 whitespace-nowrap tabular-nums">
         <span className="w-1.5 h-1.5 rounded-full bg-[#EF4444]" />
         Expired
       </span>
@@ -64,14 +64,14 @@ export function SimStatusBadge({ status, daysRemaining }: SimStatusBadgeProps) {
   }
   if (status === 'due_soon') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11.5px] font-medium bg-amber-50 text-amber-800 whitespace-nowrap tabular-nums">
+      <span className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11.5px] font-medium bg-amber-500/15 text-amber-300 whitespace-nowrap tabular-nums">
         <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B]" />
         Due · {daysRemaining}d
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#536278] whitespace-nowrap tabular-nums">
+    <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-slate-300 whitespace-nowrap tabular-nums">
       <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
       {daysRemaining}d left
     </span>

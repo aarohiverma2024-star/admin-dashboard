@@ -42,7 +42,7 @@ export function AppLayout({
   const activeAlertCount = alerts.filter((a) => !a.acknowledged).length;
 
   return (
-    <div className="min-h-screen flex bg-[#F4F6FA] text-[#101B2D]">
+    <div className="min-h-screen flex nmc-ambient-bg text-[#F1F5F9]">
       <Sidebar
         activeRoute={activeRoute}
         onNavigate={onNavigate}
