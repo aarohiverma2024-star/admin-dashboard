@@ -111,22 +111,22 @@ export function AssignmentModal({
         onClick={onClose}
       />
 
-      <div className="relative z-10 w-full max-w-lg bg-white border border-[#E4E9F1] rounded-xl shadow-2xl overflow-hidden">
+      <div className="animate-popover-in relative z-10 w-full max-w-lg bg-[#0E1420] border border-white/[0.1] rounded-xl shadow-2xl overflow-hidden text-slate-200">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-[#E4E9F1] flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-white/[0.07] flex items-center justify-between">
           <div>
-            <h3 className="text-base font-semibold text-[#172338]">
+            <h3 className="text-base font-semibold text-white">
               Manage Customer Assignment
             </h3>
-            <p className="text-xs text-[#5B6B82] mt-0.5">
-              Battery <span className="font-mono font-semibold text-[#172338]">{battery.id}</span> ·{' '}
+            <p className="text-xs text-slate-400 mt-0.5">
+              Battery <span className="font-mono font-semibold text-white">{battery.id}</span> ·{' '}
               {battery.nickname}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#8795A8] hover:text-[#172338] hover:bg-slate-100 cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] cursor-pointer"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
@@ -135,15 +135,15 @@ export function AssignmentModal({
 
         <div className="p-5 space-y-4">
           {/* Current assignment */}
-          <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E4E9F1] flex items-center justify-between gap-2 text-xs">
-            <span className="text-[#5B6B82]">Current Customer:</span>
+          <div className="p-3 rounded-lg bg-white/[0.03] border border-white/[0.07] flex items-center justify-between gap-2 text-xs">
+            <span className="text-slate-400">Current Customer:</span>
             {battery.customerEmail ? (
-              <span className="font-medium text-[#172338]">
+              <span className="font-medium text-white">
                 {battery.customerName}{' '}
-                <span className="text-[#5B6B82] font-normal">({battery.customerEmail})</span>
+                <span className="text-slate-400 font-normal">({battery.customerEmail})</span>
               </span>
             ) : (
-              <span className="italic text-[#8795A8]">Unassigned</span>
+              <span className="italic text-slate-500">Unassigned</span>
             )}
           </div>
 
@@ -300,7 +300,7 @@ export function AssignmentModal({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3.5 border-t border-[#E4E9F1] bg-[#FAFBFD] flex items-center justify-end gap-2">
+        <div className="px-5 py-3.5 border-t border-white/[0.07] bg-white/[0.02] flex items-center justify-end gap-2">
           {confirmStep ? (
             <>
               <button
