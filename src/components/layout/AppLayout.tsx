@@ -16,6 +16,7 @@ interface AppLayoutProps {
   alerts: AlertItem[];
   onAcknowledgeAlert: (alertId: string) => void;
   onAcknowledgeAllAlerts: () => void;
+  onOpenAuthModal: () => void;
   children: ReactNode;
 }
 
@@ -31,6 +32,7 @@ export function AppLayout({
   alerts,
   onAcknowledgeAlert,
   onAcknowledgeAllAlerts,
+  onOpenAuthModal,
   children,
 }: AppLayoutProps) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -64,6 +66,7 @@ export function AppLayout({
           unreadAlertCount={activeAlertCount}
           notificationsOpen={notificationsOpen}
           onToggleNotifications={() => setNotificationsOpen((prev) => !prev)}
+          onOpenAuthModal={onOpenAuthModal}
         />
 
         <main className="flex-1 p-4 lg:p-6 max-w-[1600px] w-full mx-auto">

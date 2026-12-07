@@ -23,11 +23,13 @@ import { exportBatteriesToCsv } from './utils/exportCsv';
 import { AppLayout } from './components/layout/AppLayout';
 import { OverviewPage } from './pages/OverviewPage';
 import { CustomersPage } from './pages/CustomersPage';
+import { FleetGpsPage } from './pages/FleetGpsPage';
 import { AlertsPage } from './pages/AlertsPage';
 import { TelemetryPage } from './pages/TelemetryPage';
 import { EventLogPage } from './pages/EventLogPage';
 import { SimManagementPage } from './pages/SimManagementPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { AuthModal } from './components/auth/AuthModal';
 import { InventoryTable } from './components/inventory/InventoryTable';
 import {
   DEFAULT_FILTERS,
@@ -65,9 +67,17 @@ export default function App() {
   const [customers, setCustomers] = useState<CustomerAccount[]>(() =>
     loadJson(STORAGE_KEYS.customers, () => INITIAL_CUSTOMERS)
   );
-  const [settings, setSettings] = useState<AdminSettings>(() =>
-    loadJson(STORAGE_KEYS.settings, () => DEFAULT_ADMIN_SETTINGS)
-  );
+  const [settings, setSettings] = useState<AdminSettings>(() => {
+    const loaded = loadJson(STORAGE_KEYS.settings, () => DEFAULT_ADMIN_SETTINGS);
+    return {
+      ...DEFAULT_ADMIN_SETTINGS,
+      ...loaded,
+      notifications: {
+        ...DEFAULT_ADMIN_SETTINGS.notifications,
+        ...(loaded.notifications ?? {}),
+      },
+    };
+  });
   const [auditLog, setAuditLog] = useState<AssignmentAuditEntry[]>(() =>
     loadJson(STORAGE_KEYS.audit, () => INITIAL_ASSIGNMENT_AUDIT)
   );
@@ -81,6 +91,7 @@ export default function App() {
   const [filters, setFilters] = useState<InventoryFilterState>(DEFAULT_FILTERS);
   const [selectedBatteryId, setSelectedBatteryId] = useState<string | null>(null);
   const [assigningBattery, setAssigningBattery] = useState<BatteryPack | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
   const [lastUpdatedIso, setLastUpdatedIso] = useState<string>(DEMO_REFERENCE_NOW_ISO);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -361,6 +372,7 @@ export default function App() {
       alerts={alerts}
       onAcknowledgeAlert={handleAcknowledgeAlert}
       onAcknowledgeAllAlerts={handleAcknowledgeAllAlerts}
+      onOpenAuthModal={() => setAuthModalOpen(true)}
     >
       {activeRoute === 'overview' && (
         <OverviewPage
@@ -412,6 +424,15 @@ export default function App() {
         />
       )}
 
+      {activeRoute === 'fleet-gps' && (
+        <FleetGpsPage
+          batteries={batteries}
+          lowThresholdPct={settings.lowBatteryThresholdPct}
+          lastUpdatedIso={lastUpdatedIso}
+          onSelectBattery={setSelectedBatteryId}
+        />
+      )}
+
       {activeRoute === 'alerts' && (
         <AlertsPage
           alerts={alerts}
@@ -456,9 +477,13 @@ export default function App() {
             setLastUpdatedIso(new Date().toISOString());
           }}
           onResetDemoData={handleResetDemoData}
+          onOpenAuthModal={() => setAuthModalOpen(true)}
           lastUpdatedIso={lastUpdatedIso}
         />
       )}
+
+      {/* Auth & Session Modal */}
+      <AuthModal open={authModalOpen} onClose={() => setAuthModalOpen(false)} />
 
       {/* Right-side Battery Detail Drawer */}
       <BatteryDetailDrawer

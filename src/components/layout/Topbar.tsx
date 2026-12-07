@@ -24,6 +24,7 @@ interface TopbarProps {
   unreadAlertCount: number;
   notificationsOpen: boolean;
   onToggleNotifications: () => void;
+  onOpenAuthModal: () => void;
 }
 
 const ROUTE_TITLES: Record<NavRoute, { title: string; breadcrumb: string }> = {
@@ -50,6 +51,7 @@ export function Topbar({
   unreadAlertCount,
   notificationsOpen,
   onToggleNotifications,
+  onOpenAuthModal,
 }: TopbarProps) {
   const [searchFocused, setSearchFocused] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
@@ -211,16 +213,21 @@ export function Topbar({
           )}
         </button>
 
-        {/* Admin profile */}
-        <div className="flex items-center gap-2 pl-1 border-l border-[#E4E9F1]">
-          <div className="w-8 h-8 rounded-full bg-[#172338] text-white text-xs font-semibold flex items-center justify-center">
+        {/* Admin profile (opens Auth & Session modal) */}
+        <button
+          type="button"
+          onClick={onOpenAuthModal}
+          className="flex items-center gap-2 pl-2 border-l border-[#E4E9F1] hover:opacity-85 transition-opacity cursor-pointer text-left"
+          title="Account security & Supabase session"
+        >
+          <div className="w-8 h-8 rounded-full bg-[#101B2D] text-white text-xs font-semibold flex items-center justify-center">
             AV
           </div>
           <div className="hidden 2xl:block leading-tight">
-            <div className="text-xs font-semibold text-[#172338]">Fleet Admin</div>
+            <div className="text-xs font-semibold text-[#101B2D]">Fleet Admin</div>
             <div className="text-[11px] text-[#8795A8]">ops@nmcfleet.in</div>
           </div>
-        </div>
+        </button>
       </div>
     </header>
   );
