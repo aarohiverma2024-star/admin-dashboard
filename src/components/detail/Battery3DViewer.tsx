@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {
   Box,
   Cpu,
@@ -9,6 +10,7 @@ import {
   Maximize2,
   Minimize2,
   RotateCcw,
+  Sparkles,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -24,6 +26,8 @@ import {
 interface Battery3DViewerProps {
   battery: BatteryPack;
   status: BatteryStatus;
+  compactHero?: boolean;
+  onOpenFullDetails?: () => void;
 }
 
 type CameraPreset = 'iso' | 'front' | 'rear' | 'left' | 'right' | 'top' | 'bottom';
@@ -42,12 +46,12 @@ interface PartMeta {
 const PART_CATALOG: PartMeta[] = [
   {
     id: 'top_cover',
-    name: 'Top Protective Cover & Status Bar',
+    name: 'CNC Top Cover & Live SOC Array',
     category: 'Enclosure Assembly',
     description:
-      'Sealed upper protective lid with perimeter fasteners and an integrated status indicator strip reflecting live pack state.',
-    explodeOffset: [0, 1.35, 0],
-    labelAnchor: [0, 0.72, 0],
+      'Sealed upper anodized lid featuring laser-etched pack identification, perimeter hex bolts, and a 10-segment live SOC telemetry lightbar.',
+    explodeOffset: [0, 1.45, 0],
+    labelAnchor: [0, 0.78, 0],
     getContextNotes: (b, s) => [
       { k: 'Pack Status', v: STATUS_META[s].label },
       { k: 'Battery ID', v: b.id },
@@ -56,28 +60,28 @@ const PART_CATALOG: PartMeta[] = [
   },
   {
     id: 'main_enclosure',
-    name: 'Extruded Aluminum Enclosure',
+    name: 'Extruded Aluminum Chassis',
     category: 'Structural Housing',
     description:
-      'Primary structural housing engineered to protect internal pack modules from vibration, dust, and road debris.',
-    explodeOffset: [0, -0.35, 0],
-    labelAnchor: [-1.45, 0, 0.9],
+      'Ribbed industrial aluminum pack housing with reinforced corner bumpers designed to shield internal cell stacks from road shock.',
+    explodeOffset: [0, -0.4, 0],
+    labelAnchor: [-1.48, 0, 0.92],
     getContextNotes: (b) => [
       { k: 'Pack Temp (BMS)', v: `${b.packTempC.toFixed(1)} °C` },
       { k: 'Nickname', v: b.nickname },
-      { k: 'CAD Status', v: 'Modular GLB/GLTF slot ready' },
+      { k: 'CAD Slot', v: 'GLB / GLTF Loader Ready' },
     ],
   },
   {
     id: 'cooling_fins',
-    name: 'Side Thermal Fins & Mounting Flanges',
-    category: 'Thermal & Chassis Mount',
+    name: 'Thermal Heatsink Fins & Flanges',
+    category: 'Thermal & Mounting',
     description:
-      'Passive side heat-dissipation ribs paired with slotted lower mounting flanges for vehicle chassis installation.',
-    explodeOffset: [0, 0, 0.95],
+      'Extruded lateral heatsink channels paired with four slotted chassis mounting brackets for rigid EV frame installation.',
+    explodeOffset: [0, 0, 1.0],
     labelAnchor: [1.65, -0.25, 0.95],
     getContextNotes: (b) => [
-      { k: 'Measured Temp', v: `${b.packTempC.toFixed(1)} °C` },
+      { k: 'BMS Temperature', v: `${b.packTempC.toFixed(1)} °C` },
       { k: 'Mounting', v: 'Illustrative 4-point flange' },
     ],
   },
@@ -86,23 +90,23 @@ const PART_CATALOG: PartMeta[] = [
     name: 'HV+ / HV− Power Terminals',
     category: 'High-Current Interface',
     description:
-      'Main pack positive (red) and negative (dark) terminal lugs where pack Terminal Voltage and Charge/Discharge Current are measured.',
-    explodeOffset: [1.1, 0.45, 0],
-    labelAnchor: [1.35, 0.55, 0.45],
+      'High-current insulated positive and negative terminal lugs with copper busbar studs where Daly BMS Terminal Voltage and Current are sensed.',
+    explodeOffset: [1.18, 0.45, 0],
+    labelAnchor: [1.45, 0.55, 0.42],
     getContextNotes: (b) => [
       { k: 'Terminal Voltage', v: `${formatVoltage(b.terminalVoltage)} (Daly BMS)` },
       { k: 'Pack Current', v: formatCurrent(b.current) },
-      { k: 'Sign Convention', v: '+ Charging / - Discharging' },
+      { k: 'Sign Convention', v: '+ Charging / − Discharging' },
     ],
   },
   {
     id: 'bms_connector',
-    name: 'Daly BMS Telemetry Harness',
-    category: 'BMS Communication',
+    name: 'Daly BMS Controller & Harness',
+    category: 'BMS Telemetry',
     description:
-      'Sealed multi-pin circular connector and shielded harness routing Daly BMS coulomb-counting SOC, terminal voltage, and fault flags.',
-    explodeOffset: [1.15, 0.15, -0.55],
-    labelAnchor: [1.3, 0.25, -0.55],
+      'Internal Daly BMS PCB module and waterproof aviation telemetry harness reporting coulomb-counted SOC, terminal voltage, and fault flags.',
+    explodeOffset: [1.15, 0.25, -0.62],
+    labelAnchor: [1.35, 0.3, -0.55],
     getContextNotes: (b) => [
       { k: 'BMS Firmware', v: b.dalyBmsFirmware },
       { k: 'SOC (Coulomb)', v: `${b.soc}%` },
@@ -111,42 +115,42 @@ const PART_CATALOG: PartMeta[] = [
   },
   {
     id: 'gnss_module',
-    name: 'GNSS & IoT SIM Antenna Module',
+    name: 'GNSS & IoT SIM Antenna Pod',
     category: 'Telematics & Tracking',
     description:
-      'External telematics housing for 1 Hz GNSS speed sampling, 1-minute location reporting while awake, and cellular SIM uplink.',
-    explodeOffset: [-1.0, 0.95, -0.35],
-    labelAnchor: [-1.1, 0.78, -0.35],
+      'Low-profile telematics module housing the 1 Hz GNSS receiver (1-min reporting while awake) and cellular M2M SIM uplink.',
+    explodeOffset: [-1.05, 1.05, -0.38],
+    labelAnchor: [-1.1, 0.85, -0.35],
     getContextNotes: (b) => [
       { k: 'Carrier (Sample)', v: b.sim.carrier },
-      { k: 'GNSS Accuracy', v: `±${b.location.accuracyMeters} m (last fix)` },
+      { k: 'GNSS Accuracy', v: `±${b.location.accuracyMeters} m` },
       { k: 'Reporting', v: 'Every 1 min while awake' },
     ],
   },
   {
     id: 'cell_array',
-    name: 'Conceptual NMC Cell Modules',
+    name: 'Conceptual NMC Cell Stack',
     category: 'Internal Core (Illustrative)',
     description:
-      'Illustrative internal module arrangement representing series-parallel battery cells and busbar interconnects. Official CAD geometry pending.',
+      'Conceptual series-parallel prismatic NMC module array with nickel busbar interconnects. Official internal CAD drawings pending.',
     explodeOffset: [0, 0.35, 0],
     labelAnchor: [0, 0.12, 0],
     getContextNotes: (b) => [
       { k: 'State of Charge', v: `${b.soc}% (recalibrated at rest)` },
       { k: 'Accuracy Target', v: 'Pending client confirmation' },
-      { k: 'CAD Disclaimer', v: 'Conceptual — not verified internal drawing' },
+      { k: 'CAD Status', v: 'Conceptual — Illustrative only' },
     ],
   },
 ];
 
 const CAMERA_PRESETS: Record<CameraPreset, [number, number, number]> = {
-  iso: [4.6, 3.1, 4.8],
-  front: [0, 0.6, 6.2],
-  rear: [0, 0.6, -6.2],
-  left: [-6.4, 0.6, 0],
-  right: [6.4, 0.6, 0],
-  top: [0.01, 6.8, 0.01],
-  bottom: [0.01, -6.4, 0.01],
+  iso: [4.3, 2.75, 4.45],
+  front: [0, 0.55, 5.9],
+  rear: [0, 0.55, -5.9],
+  left: [-6.1, 0.55, 0],
+  right: [6.1, 0.55, 0],
+  top: [0.01, 6.4, 0.01],
+  bottom: [0.01, -6.1, 0.01],
 };
 
 interface ProjectedLabel {
@@ -157,27 +161,89 @@ interface ProjectedLabel {
   visible: boolean;
 }
 
-export function Battery3DViewer({ battery, status }: Battery3DViewerProps) {
+function createNameplateTexture(battery: BatteryPack, status: BatteryStatus): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+
+  ctx.fillStyle = '#0A101D';
+  ctx.fillRect(0, 0, 512, 256);
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(10, 10, 492, 236);
+
+  // Accent bar
+  ctx.fillStyle = STATUS_HEX[status];
+  ctx.fillRect(28, 30, 10, 54);
+
+  ctx.fillStyle = '#F8FAFC';
+  ctx.font = '700 44px Inter, sans-serif';
+  ctx.fillText(battery.id, 52, 68);
+
+  ctx.fillStyle = '#94A3B8';
+  ctx.font = '500 20px Inter, sans-serif';
+  ctx.fillText(`NMC FLEET · ${battery.nickname.toUpperCase()}`, 52, 98);
+
+  // Divider
+  ctx.fillStyle = 'rgba(255,255,255,0.1)';
+  ctx.fillRect(28, 122, 456, 2);
+
+  // Telemetry readings etched onto pack HUD
+  ctx.fillStyle = '#64748B';
+  ctx.font = '600 16px Inter, sans-serif';
+  ctx.fillText('SOC', 32, 156);
+  ctx.fillText('TERMINAL V', 168, 156);
+  ctx.fillText('CURRENT', 344, 156);
+
+  ctx.fillStyle = STATUS_HEX[status];
+  ctx.font = '700 34px "JetBrains Mono", monospace';
+  ctx.fillText(`${battery.soc}%`, 32, 198);
+
+  ctx.fillStyle = '#F1F5F9';
+  ctx.fillText(`${battery.terminalVoltage.toFixed(1)}V`, 168, 198);
+
+  const sign = battery.current > 0 ? '+' : '';
+  ctx.fillStyle =
+    battery.current > 0 ? '#10B981' : battery.current < 0 ? '#3B82F6' : '#94A3B8';
+  ctx.fillText(`${sign}${battery.current.toFixed(1)}A`, 344, 198);
+
+  ctx.fillStyle = '#475569';
+  ctx.font = '500 14px "JetBrains Mono", monospace';
+  ctx.fillText(`${battery.dalyBmsFirmware} · ILLUSTRATIVE 3D DIGITAL TWIN`, 32, 230);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function Battery3DViewer({
+  battery,
+  status,
+  compactHero = false,
+  onOpenFullDetails,
+}: Battery3DViewerProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const canvasHostRef = useRef<HTMLDivElement>(null);
 
   const [selectedPartId, setSelectedPartId] = useState<string>('hv_terminals');
   const [exploded, setExploded] = useState<boolean>(false);
   const [renderMode, setRenderMode] = useState<RenderMode>('presentation');
+  const [autoSpin, setAutoSpin] = useState<boolean>(compactHero);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [labels, setLabels] = useState<ProjectedLabel[]>([]);
 
-  // Mutable refs for smooth Three.js animation loop without re-creating scene
   const explodedRef = useRef(exploded);
   const renderModeRef = useRef(renderMode);
   const selectedPartRef = useRef(selectedPartId);
+  const autoSpinRef = useRef(autoSpin);
+  const statusRef = useRef(status);
   const targetCameraPosRef = useRef<THREE.Vector3 | null>(null);
   const targetLookAtRef = useRef<THREE.Vector3>(new THREE.Vector3(0, 0, 0));
   const controlsRef = useRef<OrbitControls | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
-  const partGroupsRef = useRef<Map<string, THREE.Group>>(new Map());
-  const partMaterialsRef = useRef<Map<string, THREE.MeshStandardMaterial[]>>(new Map());
-  const ledMaterialRef = useRef<THREE.MeshStandardMaterial | null>(null);
 
   useEffect(() => {
     explodedRef.current = exploded;
@@ -191,16 +257,16 @@ export function Battery3DViewer({ battery, status }: Battery3DViewerProps) {
     selectedPartRef.current = selectedPartId;
   }, [selectedPartId]);
 
-  // Update LED status color when battery status changes
   useEffect(() => {
-    if (ledMaterialRef.current) {
-      const hex = STATUS_HEX[status];
-      ledMaterialRef.current.color.set(hex);
-      ledMaterialRef.current.emissive.set(hex);
-    }
+    autoSpinRef.current = autoSpin;
+  }, [autoSpin]);
+
+  useEffect(() => {
+    statusRef.current = status;
   }, [status]);
 
   const applyCameraPreset = useCallback((preset: CameraPreset) => {
+    setAutoSpin(false);
     const [x, y, z] = CAMERA_PRESETS[preset];
     targetCameraPosRef.current = new THREE.Vector3(x, y, z);
     targetLookAtRef.current = new THREE.Vector3(0, 0, 0);
@@ -213,7 +279,7 @@ export function Battery3DViewer({ battery, status }: Battery3DViewerProps) {
     const dir = new THREE.Vector3().subVectors(cam.position, ctrl.target);
     dir.multiplyScalar(factor);
     const len = dir.length();
-    if (len >= 2.6 && len <= 12) {
+    if (len >= 2.5 && len <= 12) {
       targetCameraPosRef.current = new THREE.Vector3().addVectors(ctrl.target, dir);
     }
   }, []);
@@ -222,11 +288,8 @@ export function Battery3DViewer({ battery, status }: Battery3DViewerProps) {
     const el = wrapperRef.current;
     if (!el) return;
     try {
-      if (!document.fullscreenElement) {
-        await el.requestFullscreen();
-      } else {
-        await document.exitFullscreen();
-      }
+      if (!document.fullscreenElement) await el.requestFullscreen();
+      else await document.exitFullscreen();
     } catch {
       setIsFullscreen((prev) => !prev);
     }
@@ -238,79 +301,86 @@ export function Battery3DViewer({ battery, status }: Battery3DViewerProps) {
     return () => document.removeEventListener('fullscreenchange', onFsChange);
   }, []);
 
-  // Build & manage Three.js WebGL scene
+  // Build PBR WebGL 3D Scene
   useEffect(() => {
     const host = canvasHostRef.current;
     if (!host) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#EEF2F8');
+    scene.background = new THREE.Color('#090E18');
 
     const width = host.clientWidth || 640;
     const height = host.clientHeight || 380;
 
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+    const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
     camera.position.set(...CAMERA_PRESETS.iso);
     cameraRef.current = camera;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+    });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.15;
     host.innerHTML = '';
     host.appendChild(renderer.domElement);
 
+    // Studio PBR Reflection Environment (makes brushed aluminum & copper look photorealistic!)
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = envTex;
+
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.07;
+    controls.dampingFactor = 0.065;
     controls.enablePan = true;
-    controls.minDistance = 2.6;
+    controls.minDistance = 2.5;
     controls.maxDistance = 12;
     controls.maxPolarAngle = Math.PI - 0.05;
     controlsRef.current = controls;
 
-    // Cancel camera preset lerp if user manually drags/zooms
     const onControlStart = () => {
       targetCameraPosRef.current = null;
+      setAutoSpin(false);
     };
     controls.addEventListener('start', onControlStart);
 
-    // Studio Lighting
-    const hemi = new THREE.HemisphereLight('#FFFFFF', '#94A3B8', 0.9);
-    scene.add(hemi);
-
-    const keyLight = new THREE.DirectionalLight('#FFFFFF', 1.45);
+    // Studio Key + Rim + Status Accent Lights
+    const keyLight = new THREE.DirectionalLight('#FFFFFF', 1.6);
     keyLight.position.set(5, 8, 6);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.bias = -0.0005;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight('#60A5FA', 0.65);
+    const rimLight = new THREE.DirectionalLight('#356AE6', 1.1);
     rimLight.position.set(-6, 4, -5);
     scene.add(rimLight);
 
-    // Subtle ground grid + shadow catcher
-    const grid = new THREE.GridHelper(12, 24, '#CBD5E1', '#E2E8F0');
-    grid.position.y = -0.88;
+    const statusGlowLight = new THREE.PointLight(STATUS_HEX[status], 1.2, 6);
+    statusGlowLight.position.set(1.8, 0.9, 0.5);
+    scene.add(statusGlowLight);
+
+    // Subtle dark studio floor grid
+    const grid = new THREE.GridHelper(14, 28, '#1E293B', '#111827');
+    grid.position.y = -0.9;
     scene.add(grid);
 
     const shadowPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(12, 12),
-      new THREE.ShadowMaterial({ opacity: 0.14 })
+      new THREE.PlaneGeometry(14, 14),
+      new THREE.ShadowMaterial({ opacity: 0.45 })
     );
     shadowPlane.rotation.x = -Math.PI / 2;
-    shadowPlane.position.y = -0.87;
+    shadowPlane.position.y = -0.89;
     shadowPlane.receiveShadow = true;
     scene.add(shadowPlane);
 
     // =========================================================================
-    // MODULAR CONCEPTUAL 3D BATTERY PACK BUILDER
-    // Note: Replace this assembly with GLTFLoader.load('/models/nmc-pack.glb')
-    // once official client CAD geometry is provided.
+    // MODULAR INDUSTRIAL EV BATTERY PACK DIGITAL TWIN (GLB/GLTF Slot Ready)
     // =========================================================================
     const rootPack = new THREE.Group();
     scene.add(rootPack);
@@ -334,77 +404,96 @@ export function Battery3DViewer({ battery, status }: Battery3DViewerProps) {
       partMats.set(id, mats);
     };
 
-    // 1. Main Aluminum Enclosure
+    // 1. Extruded Aluminum Chassis
     {
       const g = new THREE.Group();
       const bodyMat = new THREE.MeshStandardMaterial({
-        color: '#1E293B',
-        metalness: 0.55,
-        roughness: 0.38,
+        color: '#1C2536',
+        metalness: 0.78,
+        roughness: 0.28,
       });
-      const trimMat = new THREE.MeshStandardMaterial({
+      const railMat = new THREE.MeshStandardMaterial({
         color: '#334155',
-        metalness: 0.65,
-        roughness: 0.3,
+        metalness: 0.88,
+        roughness: 0.22,
       });
-      const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.05, 1.75), bodyMat);
-      g.add(chassis);
+      g.add(new THREE.Mesh(new THREE.BoxGeometry(2.84, 1.06, 1.78), bodyMat));
 
-      // Corner reinforcement bumpers
-      const bumperGeo = new THREE.BoxGeometry(0.18, 1.1, 0.18);
+      const bumperGeo = new THREE.BoxGeometry(0.18, 1.12, 0.18);
       for (const sx of [-1, 1]) {
         for (const sz of [-1, 1]) {
-          const b = new THREE.Mesh(bumperGeo, trimMat);
-          b.position.set(sx * 1.36, 0, sz * 0.83);
+          const b = new THREE.Mesh(bumperGeo, railMat);
+          b.position.set(sx * 1.38, 0, sz * 0.84);
           g.add(b);
         }
       }
-      registerPart('main_enclosure', g, [bodyMat, trimMat]);
+      registerPart('main_enclosure', g, [bodyMat, railMat]);
     }
 
-    // 2. Top Protective Cover & Status LED Bar
+    // 2. CNC Top Cover + Dynamic Canvas Nameplate + 10-Segment Live SOC Bar
+    const nameplateTex = createNameplateTexture(battery, status);
     {
       const g = new THREE.Group();
       const lidMat = new THREE.MeshStandardMaterial({
-        color: '#0F172A',
-        metalness: 0.5,
-        roughness: 0.34,
+        color: '#111827',
+        metalness: 0.72,
+        roughness: 0.26,
       });
       const gasketMat = new THREE.MeshStandardMaterial({
         color: '#356AE6',
-        metalness: 0.2,
-        roughness: 0.5,
+        emissive: '#1D4ED8',
+        emissiveIntensity: 0.35,
+        metalness: 0.4,
+        roughness: 0.3,
       });
       const boltMat = new THREE.MeshStandardMaterial({
-        color: '#94A3B8',
-        metalness: 0.85,
-        roughness: 0.22,
+        color: '#CBD5E1',
+        metalness: 0.95,
+        roughness: 0.15,
       });
-      const ledMat = new THREE.MeshStandardMaterial({
-        color: STATUS_HEX[status],
-        emissive: STATUS_HEX[status],
-        emissiveIntensity: 0.9,
-        roughness: 0.2,
+      const plateMat = new THREE.MeshStandardMaterial({
+        map: nameplateTex,
+        metalness: 0.2,
+        roughness: 0.4,
       });
-      ledMaterialRef.current = ledMat;
 
-      const lid = new THREE.Mesh(new THREE.BoxGeometry(2.74, 0.14, 1.68), lidMat);
+      const lid = new THREE.Mesh(new THREE.BoxGeometry(2.76, 0.14, 1.7), lidMat);
       lid.position.y = 0.6;
       g.add(lid);
 
-      const gasket = new THREE.Mesh(new THREE.BoxGeometry(2.82, 0.035, 1.76), gasketMat);
+      const gasket = new THREE.Mesh(new THREE.BoxGeometry(2.86, 0.036, 1.8), gasketMat);
       gasket.position.y = 0.525;
       g.add(gasket);
 
-      // Status LED strip
-      const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.03, 0.08), ledMat);
-      ledStrip.position.set(0, 0.68, 0.62);
-      g.add(ledStrip);
+      // Etched telemetry nameplate on top lid
+      const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 0.78), plateMat);
+      plate.rotation.x = -Math.PI / 2;
+      plate.position.set(0.22, 0.675, -0.08);
+      g.add(plate);
+
+      // 10-segment live SOC LED gauge bar
+      const litSegments = Math.max(1, Math.round(battery.soc / 10));
+      const ledOnMat = new THREE.MeshStandardMaterial({
+        color: STATUS_HEX[status],
+        emissive: STATUS_HEX[status],
+        emissiveIntensity: 1.4,
+        roughness: 0.2,
+      });
+      const ledOffMat = new THREE.MeshStandardMaterial({
+        color: '#1E293B',
+        roughness: 0.5,
+      });
+      const segGeo = new THREE.BoxGeometry(0.11, 0.03, 0.09);
+      for (let i = 0; i < 10; i++) {
+        const seg = new THREE.Mesh(segGeo, i < litSegments ? ledOnMat : ledOffMat);
+        seg.position.set(-0.66 + i * 0.145, 0.68, 0.58);
+        g.add(seg);
+      }
 
       // Perimeter hex bolts
-      const boltGeo = new THREE.CylinderGeometry(0.032, 0.032, 0.04, 6);
-      for (const x of [-1.2, -0.4, 0.4, 1.2]) {
-        for (const z of [-0.72, 0.72]) {
+      const boltGeo = new THREE.CylinderGeometry(0.034, 0.034, 0.04, 6);
+      for (const x of [-1.22, -0.4, 0.4, 1.22]) {
+        for (const z of [-0.73, 0.73]) {
           const bolt = new THREE.Mesh(boltGeo, boltMat);
           bolt.position.set(x, 0.68, z);
           g.add(bolt);
@@ -418,171 +507,192 @@ export function Battery3DViewer({ battery, status }: Battery3DViewerProps) {
     {
       const g = new THREE.Group();
       const finMat = new THREE.MeshStandardMaterial({
-        color: '#475569',
-        metalness: 0.72,
-        roughness: 0.28,
+        color: '#64748B',
+        metalness: 0.88,
+        roughness: 0.22,
       });
-
-      // Horizontal cooling fins on front & back walls
-      const finGeo = new THREE.BoxGeometry(2.35, 0.045, 0.08);
+      const finGeo = new THREE.BoxGeometry(2.38, 0.042, 0.09);
       for (const sz of [-1, 1]) {
         for (let i = 0; i < 6; i++) {
           const fin = new THREE.Mesh(finGeo, finMat);
-          fin.position.set(0, -0.34 + i * 0.135, sz * 0.91);
+          fin.position.set(0, -0.34 + i * 0.135, sz * 0.92);
           g.add(fin);
         }
       }
-
-      // Bottom slotted mounting flanges
-      const flangeGeo = new THREE.BoxGeometry(0.42, 0.07, 0.24);
+      const flangeGeo = new THREE.BoxGeometry(0.44, 0.075, 0.25);
       for (const sx of [-1, 1]) {
         for (const sz of [-1, 1]) {
           const flange = new THREE.Mesh(flangeGeo, finMat);
-          flange.position.set(sx * 1.05, -0.49, sz * 0.98);
+          flange.position.set(sx * 1.06, -0.49, sz * 1.0);
           g.add(flange);
         }
       }
       registerPart('cooling_fins', g, [finMat]);
     }
 
-    // 4. HV+ / HV- Power Terminals
+    // 4. HV+ / HV- Power Terminals + Orange HV Insulated Cable
+    const hvFlowCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(1.68, 0.24, 0.38),
+      new THREE.Vector3(2.05, 0.24, 0.42),
+      new THREE.Vector3(2.2, -0.1, 0.35),
+      new THREE.Vector3(2.05, -0.45, 0.22),
+    ]);
     {
       const g = new THREE.Group();
       const posMat = new THREE.MeshStandardMaterial({
-        color: '#DC2626',
-        metalness: 0.25,
-        roughness: 0.4,
+        color: '#EA580C',
+        metalness: 0.3,
+        roughness: 0.35,
       });
       const negMat = new THREE.MeshStandardMaterial({
         color: '#1E293B',
-        metalness: 0.35,
-        roughness: 0.4,
+        metalness: 0.5,
+        roughness: 0.35,
       });
       const copperMat = new THREE.MeshStandardMaterial({
-        color: '#D97706',
-        metalness: 0.88,
-        roughness: 0.22,
+        color: '#F59E0B',
+        metalness: 0.95,
+        roughness: 0.18,
       });
 
-      const shroudGeo = new THREE.BoxGeometry(0.24, 0.22, 0.24);
-      const studGeo = new THREE.CylinderGeometry(0.055, 0.055, 0.18, 16);
+      const shroudGeo = new THREE.BoxGeometry(0.26, 0.24, 0.26);
+      const studGeo = new THREE.CylinderGeometry(0.058, 0.058, 0.2, 18);
 
-      // HV+
       const posShroud = new THREE.Mesh(shroudGeo, posMat);
-      posShroud.position.set(1.48, 0.24, 0.38);
+      posShroud.position.set(1.5, 0.24, 0.38);
       g.add(posShroud);
       const posStud = new THREE.Mesh(studGeo, copperMat);
       posStud.rotation.z = Math.PI / 2;
-      posStud.position.set(1.64, 0.24, 0.38);
+      posStud.position.set(1.66, 0.24, 0.38);
       g.add(posStud);
 
-      // HV-
       const negShroud = new THREE.Mesh(shroudGeo, negMat);
-      negShroud.position.set(1.48, 0.24, -0.02);
+      negShroud.position.set(1.5, 0.24, -0.02);
       g.add(negShroud);
       const negStud = new THREE.Mesh(studGeo, copperMat);
       negStud.rotation.z = Math.PI / 2;
-      negStud.position.set(1.64, 0.24, -0.02);
+      negStud.position.set(1.66, 0.24, -0.02);
       g.add(negStud);
+
+      const hvCable = new THREE.Mesh(
+        new THREE.TubeGeometry(hvFlowCurve, 24, 0.04, 12, false),
+        posMat
+      );
+      g.add(hvCable);
 
       registerPart('hv_terminals', g, [posMat, negMat, copperMat]);
     }
 
-    // 5. Daly BMS Telemetry & Balance Connector + Cable Routing
+    // 5. Daly BMS Controller PCB & Aviation Harness
     {
       const g = new THREE.Group();
       const connMat = new THREE.MeshStandardMaterial({
         color: '#356AE6',
-        metalness: 0.5,
-        roughness: 0.3,
+        metalness: 0.7,
+        roughness: 0.25,
+      });
+      const pcbMat = new THREE.MeshStandardMaterial({
+        color: '#065F46',
+        metalness: 0.35,
+        roughness: 0.4,
       });
       const cableMat = new THREE.MeshStandardMaterial({
         color: '#0F172A',
-        metalness: 0.15,
-        roughness: 0.65,
+        metalness: 0.2,
+        roughness: 0.6,
       });
 
       const plug = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.11, 0.11, 0.24, 20),
+        new THREE.CylinderGeometry(0.115, 0.115, 0.26, 20),
         connMat
       );
       plug.rotation.z = Math.PI / 2;
-      plug.position.set(1.48, 0.18, -0.48);
+      plug.position.set(1.5, 0.18, -0.5);
       g.add(plug);
 
-      // Cable curve routing
-      const curve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(1.58, 0.18, -0.48),
-        new THREE.Vector3(1.78, 0.14, -0.52),
-        new THREE.Vector3(1.82, -0.18, -0.45),
-        new THREE.Vector3(1.62, -0.34, -0.35),
-      ]);
-      const cable = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.032, 10, false), cableMat);
-      g.add(cable);
+      // Internal Daly BMS PCB
+      const pcb = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.06, 1.1), pcbMat);
+      pcb.position.set(1.05, 0.42, -0.05);
+      g.add(pcb);
 
-      registerPart('bms_connector', g, [connMat, cableMat]);
+      const bmsCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(1.6, 0.18, -0.5),
+        new THREE.Vector3(1.86, 0.12, -0.56),
+        new THREE.Vector3(1.88, -0.22, -0.48),
+        new THREE.Vector3(1.64, -0.38, -0.38),
+      ]);
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(bmsCurve, 20, 0.03, 10, false), cableMat));
+
+      registerPart('bms_connector', g, [connMat, pcbMat, cableMat]);
     }
 
-    // 6. GNSS & Cellular Antenna Module
+    // 6. GNSS & Cellular Antenna Pod
     {
       const g = new THREE.Group();
       const antMat = new THREE.MeshStandardMaterial({
         color: '#1E293B',
-        metalness: 0.4,
-        roughness: 0.35,
+        metalness: 0.6,
+        roughness: 0.3,
       });
-      const accentMat = new THREE.MeshStandardMaterial({
+      const beaconMat = new THREE.MeshStandardMaterial({
         color: '#38BDF8',
         emissive: '#0284C7',
-        emissiveIntensity: 0.4,
-        roughness: 0.25,
+        emissiveIntensity: 1.1,
+        roughness: 0.2,
       });
 
-      const base = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.42), antMat);
-      base.position.set(-0.98, 0.74, -0.36);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.14, 0.44), antMat);
+      base.position.set(-1.0, 0.74, -0.36);
       g.add(base);
+      const dome = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.1, 0.06, 18), beaconMat);
+      dome.position.set(-1.0, 0.84, -0.36);
+      g.add(dome);
 
-      const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.05, 16), accentMat);
-      beacon.position.set(-0.98, 0.83, -0.36);
-      g.add(beacon);
-
-      registerPart('gnss_module', g, [antMat, accentMat]);
+      registerPart('gnss_module', g, [antMat, beaconMat]);
     }
 
-    // 7. Conceptual Internal NMC Cell Module Array (Visible in Exploded / Technical X-Ray)
+    // 7. Conceptual NMC Prismatic Cell Array (12 Modules + Nickel Busbars)
     {
       const g = new THREE.Group();
       const cellMat = new THREE.MeshStandardMaterial({
         color: '#2563EB',
-        metalness: 0.45,
-        roughness: 0.3,
-      });
-      const busbarMat = new THREE.MeshStandardMaterial({
-        color: '#F59E0B',
-        metalness: 0.8,
+        metalness: 0.65,
         roughness: 0.25,
       });
+      const busMat = new THREE.MeshStandardMaterial({
+        color: '#E2E8F0',
+        metalness: 0.92,
+        roughness: 0.16,
+      });
 
-      const cellGeo = new THREE.BoxGeometry(0.36, 0.72, 1.32);
+      const cellGeo = new THREE.BoxGeometry(0.32, 0.74, 0.62);
       for (let i = 0; i < 6; i++) {
-        const cell = new THREE.Mesh(cellGeo, cellMat);
-        cell.position.set(-1.05 + i * 0.42, 0.02, 0);
-        g.add(cell);
+        for (const sz of [-0.36, 0.36]) {
+          const cell = new THREE.Mesh(cellGeo, cellMat);
+          cell.position.set(-1.02 + i * 0.38, 0.02, sz);
+          g.add(cell);
+        }
       }
-      const busbar = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.04, 0.16), busbarMat);
-      busbar.position.set(0, 0.4, 0.38);
-      g.add(busbar);
-      const busbar2 = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.04, 0.16), busbarMat);
-      busbar2.position.set(0, 0.4, -0.38);
-      g.add(busbar2);
-
-      registerPart('cell_array', g, [cellMat, busbarMat]);
+      for (const sz of [-0.36, 0.36]) {
+        const bus = new THREE.Mesh(new THREE.BoxGeometry(2.25, 0.035, 0.14), busMat);
+        bus.position.set(-0.07, 0.41, sz);
+        g.add(bus);
+      }
+      registerPart('cell_array', g, [cellMat, busMat]);
     }
 
-    partGroupsRef.current = partGroups;
-    partMaterialsRef.current = partMats;
+    // Animated Energy Flow Orbs along HV cable (when Charging or Discharging)
+    const energyOrbs: THREE.Mesh[] = [];
+    const orbMat = new THREE.MeshBasicMaterial({ color: STATUS_HEX[status] });
+    const orbGeo = new THREE.SphereGeometry(0.055, 12, 12);
+    for (let i = 0; i < 4; i++) {
+      const orb = new THREE.Mesh(orbGeo, orbMat);
+      orb.visible = status === 'charging' || status === 'discharging';
+      scene.add(orb);
+      energyOrbs.push(orb);
+    }
 
-    // Raycaster for clicking components
+    // Raycaster for part selection
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let pointerDownPos = { x: 0, y: 0 };
@@ -590,10 +700,8 @@ export function Battery3DViewer({ battery, status }: Battery3DViewerProps) {
     const onPointerDown = (e: PointerEvent) => {
       pointerDownPos = { x: e.clientX, y: e.clientY };
     };
-
     const onPointerUp = (e: PointerEvent) => {
-      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-      if (dist > 6) return; // Ignore orbit drags
+      if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 6) return;
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -608,7 +716,6 @@ export function Battery3DViewer({ battery, status }: Battery3DViewerProps) {
     renderer.domElement.addEventListener('pointerdown', onPointerDown);
     renderer.domElement.addEventListener('pointerup', onPointerUp);
 
-    // ResizeObserver for crisp layout inside drawer & fullscreen
     const ro = new ResizeObserver(() => {
       const w = host.clientWidth;
       const h = host.clientHeight;
@@ -620,16 +727,20 @@ export function Battery3DViewer({ battery, status }: Battery3DViewerProps) {
     });
     ro.observe(host);
 
-    // Animation Loop
     let rafId = 0;
     let frameCount = 0;
     const tempVec = new THREE.Vector3();
+    const clock = new THREE.Clock();
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
       frameCount++;
 
-      // Smooth camera preset transition
+      if (autoSpinRef.current && !targetCameraPosRef.current) {
+        rootPack.rotation.y = Math.sin(elapsed * 0.28) * 0.35;
+      }
+
       if (targetCameraPosRef.current) {
         camera.position.lerp(targetCameraPosRef.current, 0.1);
         controls.target.lerp(targetLookAtRef.current, 0.1);
@@ -641,14 +752,26 @@ export function Battery3DViewer({ battery, status }: Battery3DViewerProps) {
       const isExp = explodedRef.current;
       const isTech = renderModeRef.current === 'technical';
       const activeId = selectedPartRef.current;
+      const curStatus = statusRef.current;
 
-      // Update background for technical vs presentation mode
-      const targetBg = isTech ? '#0F172A' : '#EEF2F8';
-      if (scene.background instanceof THREE.Color) {
-        scene.background.lerp(new THREE.Color(targetBg), 0.12);
+      // Animate HV energy flow orbs
+      const showFlow = curStatus === 'charging' || curStatus === 'discharging';
+      const dir = curStatus === 'charging' ? -1 : 1; // into terminal vs out of terminal
+      for (let i = 0; i < energyOrbs.length; i++) {
+        const orb = energyOrbs[i];
+        orb.visible = showFlow && !isExp;
+        if (orb.visible) {
+          const t = ((elapsed * 0.55 * dir + i / energyOrbs.length) % 1 + 1) % 1;
+          hvFlowCurve.getPointAt(t, orb.position);
+          orb.position.applyMatrix4(rootPack.matrixWorld);
+        }
       }
 
-      // Smoothly animate explode offsets & highlight materials
+      // Pulse fault glow if fault
+      if (curStatus === 'fault') {
+        statusGlowLight.intensity = 1.1 + Math.sin(elapsed * 5.5) * 0.7;
+      }
+
       for (const meta of PART_CATALOG) {
         const grp = partGroups.get(meta.id);
         if (!grp) continue;
@@ -665,16 +788,15 @@ export function Battery3DViewer({ battery, status }: Battery3DViewerProps) {
         for (const m of mats) {
           m.wireframe = isTech && meta.id === 'main_enclosure';
           m.transparent = isTech && isOuterShell;
-          m.opacity = isTech && isOuterShell ? 0.38 : 1;
+          m.opacity = isTech && isOuterShell ? 0.3 : 1;
           m.emissive.set(isSelected ? '#356AE6' : '#000000');
-          m.emissiveIntensity = isSelected ? 0.42 : 0;
+          m.emissiveIntensity = isSelected ? 0.45 : 0;
         }
       }
 
       controls.update();
       renderer.render(scene, camera);
 
-      // Project 3D labels when exploded (throttled every 3 frames for performance)
       if (isExp && frameCount % 3 === 0) {
         const w = host.clientWidth;
         const h = host.clientHeight;
@@ -682,6 +804,7 @@ export function Battery3DViewer({ battery, status }: Battery3DViewerProps) {
           const grp = partGroups.get(meta.id);
           const pos = new THREE.Vector3(...meta.labelAnchor);
           if (grp) pos.add(grp.position);
+          pos.applyMatrix4(rootPack.matrixWorld);
           pos.project(camera);
           return {
             id: meta.id,
@@ -703,10 +826,13 @@ export function Battery3DViewer({ battery, status }: Battery3DViewerProps) {
       controls.removeEventListener('start', onControlStart);
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
+      nameplateTex.dispose();
+      envTex.dispose();
+      pmrem.dispose();
       controls.dispose();
       renderer.dispose();
     };
-  }, [battery.id]);
+  }, [battery.id, battery.soc, battery.terminalVoltage, battery.current, status]);
 
   const selectedMeta =
     PART_CATALOG.find((p) => p.id === selectedPartId) ?? PART_CATALOG[0];
@@ -715,18 +841,18 @@ export function Battery3DViewer({ battery, status }: Battery3DViewerProps) {
   return (
     <div
       ref={wrapperRef}
-      className={`bg-white border border-[#E4E9F1] rounded-xl overflow-hidden flex flex-col ${
-        isFullscreen ? 'fixed inset-0 z-[80] rounded-none' : ''
+      className={`nmc-panel rounded-xl overflow-hidden flex flex-col ${
+        isFullscreen ? 'fixed inset-0 z-[80] rounded-none bg-[#090E18]' : ''
       }`}
     >
       {/* Top Toolbar */}
-      <div className="px-4 py-3 border-b border-[#E4E9F1] bg-white flex flex-wrap items-center justify-between gap-2">
+      <div className="px-4 py-2.5 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <Box className="w-4 h-4 text-[#356AE6]" />
-          <h4 className="text-sm font-semibold text-[#101B2D]">
-            3D Battery Pack Inspection
+          <Box className="w-4 h-4 text-[#60A5FA]" />
+          <h4 className="text-[13px] font-semibold text-white">
+            3D Battery Pack Digital Twin
           </h4>
-          <span className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-semibold">
+          <span className="px-2 py-0.5 rounded bg-white/[0.06] border border-white/[0.08] text-slate-300 text-[10px] font-medium">
             Illustrative 3D Model
           </span>
         </div>
@@ -735,14 +861,14 @@ export function Battery3DViewer({ battery, status }: Battery3DViewerProps) {
           <button
             type="button"
             onClick={() => setExploded((prev) => !prev)}
-            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1 h-7 px-2.5 rounded-md text-[11.5px] font-medium border transition-colors cursor-pointer ${
               exploded
                 ? 'bg-[#356AE6] text-white border-[#356AE6]'
-                : 'bg-white text-[#101B2D] border-[#E4E9F1] hover:bg-slate-50'
+                : 'bg-white/[0.04] text-slate-300 border-white/[0.08] hover:bg-white/[0.08] hover:text-white'
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>{exploded ? 'Assemble' : 'Exploded View'}</span>
+            <span>{exploded ? 'Assemble' : 'Explode'}</span>
           </button>
 
           <button
@@ -750,42 +876,56 @@ export function Battery3DViewer({ battery, status }: Battery3DViewerProps) {
             onClick={() =>
               setRenderMode((m) => (m === 'presentation' ? 'technical' : 'presentation'))
             }
-            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
+            className={`inline-flex items-center gap-1 h-7 px-2.5 rounded-md text-[11.5px] font-medium border transition-colors cursor-pointer ${
               renderMode === 'technical'
-                ? 'bg-[#101B2D] text-white border-[#101B2D]'
-                : 'bg-white text-[#101B2D] border-[#E4E9F1] hover:bg-slate-50'
+                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                : 'bg-white/[0.04] text-slate-300 border-white/[0.08] hover:bg-white/[0.08] hover:text-white'
             }`}
           >
             <Cpu className="w-3.5 h-3.5" />
-            <span>{renderMode === 'technical' ? 'Technical X-Ray' : 'Presentation'}</span>
+            <span>{renderMode === 'technical' ? 'X-Ray Active' : 'X-Ray'}</span>
           </button>
+
+          {onOpenFullDetails && (
+            <button
+              type="button"
+              onClick={onOpenFullDetails}
+              className="inline-flex items-center gap-1 h-7 px-2.5 rounded-md bg-white/[0.06] hover:bg-[#356AE6] text-slate-200 hover:text-white text-[11.5px] font-medium transition-colors cursor-pointer"
+            >
+              <Sparkles className="w-3 h-3" />
+              <span>Inspect</span>
+            </button>
+          )}
 
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="p-1.5 rounded-lg border border-[#E4E9F1] bg-white hover:bg-slate-50 text-[#5B6B82] hover:text-[#101B2D] cursor-pointer"
+            className="p-1.5 rounded-md border border-white/[0.08] bg-white/[0.04] hover:bg-white/[0.09] text-slate-300 hover:text-white cursor-pointer"
             title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen 3D inspection'}
           >
-            {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
           </button>
         </div>
       </div>
 
-      {/* Main Canvas + Inspector Split */}
+      {/* Main Canvas + Inspector */}
       <div
-        className={`grid grid-cols-1 lg:grid-cols-12 ${
-          isFullscreen ? 'flex-1 min-h-0' : ''
-        }`}
+        className={`grid grid-cols-1 ${
+          compactHero && !isFullscreen ? '' : 'lg:grid-cols-12'
+        } ${isFullscreen ? 'flex-1 min-h-0' : ''}`}
       >
         {/* 3D Viewport */}
         <div
-          className={`lg:col-span-8 relative bg-[#EEF2F8] ${
-            isFullscreen ? 'h-full min-h-[420px]' : 'h-[360px] sm:h-[400px]'
-          }`}
+          className={`${
+            compactHero && !isFullscreen ? 'h-[340px]' : 'lg:col-span-8 h-[370px] sm:h-[420px]'
+          } relative bg-[#090E18] ${isFullscreen ? 'h-full min-h-[460px]' : ''}`}
         >
-          <div ref={canvasHostRef} className="w-full h-full touch-none cursor-grab active:cursor-grabbing" />
+          <div
+            ref={canvasHostRef}
+            className="w-full h-full touch-none cursor-grab active:cursor-grabbing"
+          />
 
-          {/* Floating Exploded Labels */}
+          {/* Projected Exploded Labels */}
           {exploded && (
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
               {labels.map(
@@ -798,10 +938,10 @@ export function Battery3DViewer({ battery, status }: Battery3DViewerProps) {
                       style={{
                         transform: `translate(-50%, -50%) translate(${lbl.x}px, ${lbl.y}px)`,
                       }}
-                      className={`pointer-events-auto absolute top-0 left-0 px-2 py-0.5 rounded-md text-[10px] font-semibold shadow-sm border transition-colors cursor-pointer whitespace-nowrap ${
+                      className={`pointer-events-auto absolute top-0 left-0 px-2 py-0.5 rounded text-[10px] font-medium border backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap ${
                         selectedPartId === lbl.id
-                          ? 'bg-[#356AE6] text-white border-[#356AE6]'
-                          : 'bg-white/95 text-[#101B2D] border-[#CBD5E1] hover:border-[#356AE6]'
+                          ? 'bg-[#356AE6] text-white border-[#60A5FA]'
+                          : 'bg-[#0B1220]/85 text-slate-200 border-white/15 hover:border-[#60A5FA]'
                       }`}
                     >
                       {lbl.name}
@@ -811,9 +951,14 @@ export function Battery3DViewer({ battery, status }: Battery3DViewerProps) {
             </div>
           )}
 
-          {/* Camera Preset Bar (Bottom-Left) */}
+          {/* Top-left subtle HUD hint */}
+          <div className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-[#0B1220]/75 backdrop-blur-md border border-white/[0.08] text-[10.5px] text-slate-400 pointer-events-none">
+            360° Orbit · Scroll Zoom · Click Component
+          </div>
+
+          {/* Bottom Camera Preset Strip */}
           <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
-            <div className="pointer-events-auto flex items-center gap-1 p-1 rounded-lg bg-white/90 backdrop-blur-xs border border-[#E4E9F1] shadow-xs overflow-x-auto max-w-full">
+            <div className="pointer-events-auto flex items-center gap-0.5 p-1 rounded-lg bg-[#0B1220]/85 backdrop-blur-md border border-white/[0.09] overflow-x-auto max-w-full">
               {(
                 [
                   { id: 'iso', label: 'Reset' },
@@ -829,7 +974,7 @@ export function Battery3DViewer({ battery, status }: Battery3DViewerProps) {
                   key={p.id}
                   type="button"
                   onClick={() => applyCameraPreset(p.id)}
-                  className="px-2 py-1 rounded text-[11px] font-medium text-[#101B2D] hover:bg-[#EFF4FF] hover:text-[#356AE6] transition-colors cursor-pointer shrink-0 inline-flex items-center gap-1"
+                  className="px-2 py-1 rounded text-[11px] font-medium text-slate-300 hover:bg-white/[0.09] hover:text-white transition-colors cursor-pointer shrink-0 inline-flex items-center gap-1"
                 >
                   {p.id === 'iso' && <RotateCcw className="w-3 h-3" />}
                   {p.label}
@@ -837,11 +982,11 @@ export function Battery3DViewer({ battery, status }: Battery3DViewerProps) {
               ))}
             </div>
 
-            <div className="pointer-events-auto hidden sm:flex items-center gap-1 p-1 rounded-lg bg-white/90 backdrop-blur-xs border border-[#E4E9F1] shadow-xs">
+            <div className="pointer-events-auto hidden sm:flex items-center gap-0.5 p-1 rounded-lg bg-[#0B1220]/85 backdrop-blur-md border border-white/[0.09]">
               <button
                 type="button"
                 onClick={() => handleZoom(0.82)}
-                className="p-1.5 rounded text-[#101B2D] hover:bg-[#EFF4FF] hover:text-[#356AE6] cursor-pointer"
+                className="p-1.5 rounded text-slate-300 hover:bg-white/[0.09] hover:text-white cursor-pointer"
                 title="Zoom in"
               >
                 <ZoomIn className="w-3.5 h-3.5" />
@@ -849,80 +994,94 @@ export function Battery3DViewer({ battery, status }: Battery3DViewerProps) {
               <button
                 type="button"
                 onClick={() => handleZoom(1.22)}
-                className="p-1.5 rounded text-[#101B2D] hover:bg-[#EFF4FF] hover:text-[#356AE6] cursor-pointer"
+                className="p-1.5 rounded text-slate-300 hover:bg-white/[0.09] hover:text-white cursor-pointer"
                 title="Zoom out"
               >
                 <ZoomOut className="w-3.5 h-3.5" />
               </button>
             </div>
           </div>
-
-          {/* Interaction Hint */}
-          <div className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-white/85 backdrop-blur-xs border border-[#E4E9F1] text-[10.5px] text-[#5B6B82] pointer-events-none">
-            Drag to rotate 360° · Scroll to zoom · Right-drag to pan · Click any part to inspect
-          </div>
         </div>
 
-        {/* Component Information Panel */}
-        <div className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-[#E4E9F1] bg-white p-4 flex flex-col justify-between gap-4 overflow-y-auto">
-          <div className="space-y-3">
-            <div>
-              <div className="text-[10.5px] font-semibold uppercase tracking-wider text-[#356AE6]">
-                {selectedMeta.category}
-              </div>
-              <h5 className="text-sm font-semibold text-[#101B2D] mt-0.5">
-                {selectedMeta.name}
-              </h5>
-              <p className="text-xs text-[#5B6B82] mt-1 leading-relaxed">
-                {selectedMeta.description}
-              </p>
-            </div>
-
-            <div className="space-y-1.5 pt-2 border-t border-[#F1F4F9]">
-              {contextNotes.map((row) => (
-                <div
-                  key={row.k}
-                  className="flex items-center justify-between gap-2 text-xs py-1 px-2 rounded bg-[#F8FAFC]"
-                >
-                  <span className="text-[#5B6B82]">{row.k}</span>
-                  <span className="font-semibold text-[#101B2D] tabular-nums text-right">
-                    {row.v}
-                  </span>
+        {/* Component Information Inspector (Full Drawer or Fullscreen Mode) */}
+        {(!compactHero || isFullscreen) && (
+          <div className="lg:col-span-4 border-t lg:border-t-0 lg:border-l border-white/[0.07] bg-[#0D1320] p-4 flex flex-col justify-between gap-4 overflow-y-auto">
+            <div className="space-y-3">
+              <div>
+                <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#60A5FA]">
+                  {selectedMeta.category}
                 </div>
-              ))}
-            </div>
-
-            {/* Component Quick Selector */}
-            <div className="pt-2 border-t border-[#F1F4F9]">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#5B6B82] mb-2">
-                <Eye className="w-3.5 h-3.5" />
-                <span>Inspectable Components ({PART_CATALOG.length})</span>
+                <h5 className="text-sm font-semibold text-white mt-0.5">
+                  {selectedMeta.name}
+                </h5>
+                <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                  {selectedMeta.description}
+                </p>
               </div>
-              <div className="flex flex-wrap gap-1.5">
-                {PART_CATALOG.map((part) => (
-                  <button
-                    key={part.id}
-                    type="button"
-                    onClick={() => setSelectedPartId(part.id)}
-                    className={`px-2 py-1 rounded-md text-[11px] font-medium border transition-colors cursor-pointer ${
-                      selectedPartId === part.id
-                        ? 'bg-[#EFF4FF] border-[#356AE6] text-[#2958C7]'
-                        : 'bg-white border-[#E4E9F1] text-[#5B6B82] hover:text-[#101B2D]'
-                    }`}
+
+              <div className="space-y-1.5 pt-2 border-t border-white/[0.06]">
+                {contextNotes.map((row) => (
+                  <div
+                    key={row.k}
+                    className="flex items-center justify-between gap-2 text-xs py-1.5 px-2.5 rounded-md bg-white/[0.03] border border-white/[0.04]"
                   >
-                    {part.name.split(' & ')[0]}
-                  </button>
+                    <span className="text-slate-400">{row.k}</span>
+                    <span className="font-medium text-slate-100 tabular-nums text-right">
+                      {row.v}
+                    </span>
+                  </div>
                 ))}
               </div>
+
+              <div className="pt-2 border-t border-white/[0.06]">
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-400 mb-2">
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>Inspectable Components ({PART_CATALOG.length})</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {PART_CATALOG.map((part) => (
+                    <button
+                      key={part.id}
+                      type="button"
+                      onClick={() => setSelectedPartId(part.id)}
+                      className={`px-2 py-1 rounded text-[11px] font-medium border transition-colors cursor-pointer ${
+                        selectedPartId === part.id
+                          ? 'bg-[#356AE6]/20 border-[#356AE6] text-[#93C5FD]'
+                          : 'bg-white/[0.03] border-white/[0.07] text-slate-400 hover:text-white'
+                      }`}
+                    >
+                      {part.name.split(' & ')[0]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-[10.5px] text-slate-500">
+              <span>GLB/GLTF ready · Illustrative</span>
+              <span className="tabular-nums">{formatDateTimeIST(battery.lastUpdatedIso)}</span>
             </div>
           </div>
-
-          <div className="pt-2 border-t border-[#F1F4F9] flex items-center justify-between text-[10.5px] text-[#8795A8]">
-            <span>GLB/GLTF ready · No fabricated CAD</span>
-            <span className="tabular-nums">{formatDateTimeIST(battery.lastUpdatedIso)}</span>
-          </div>
-        </div>
+        )}
       </div>
+
+      {/* Compact Hero Selected Component Footer Bar */}
+      {compactHero && !isFullscreen && (
+        <div className="px-4 py-2.5 border-t border-white/[0.07] bg-[#0B101B] flex items-center justify-between gap-3 text-xs">
+          <div className="min-w-0 truncate">
+            <span className="text-[#60A5FA] font-medium">{selectedMeta.name}:</span>{' '}
+            <span className="text-slate-400">
+              {contextNotes
+                .slice(0, 2)
+                .map((c) => `${c.k} ${c.v}`)
+                .join(' · ')}
+            </span>
+          </div>
+          <span className="text-[10.5px] text-slate-500 shrink-0 tabular-nums">
+            GLB/GLTF ready
+          </span>
+        </div>
+      )}
     </div>
   );
 }
