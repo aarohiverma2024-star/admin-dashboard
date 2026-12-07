@@ -25,7 +25,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [role, setRole] = useState<UserRole>('admin');
 
   useEffect(() => {
-    if (!supabase) {
+    const client = supabase;
+    if (!client) {
       setLoading(false);
       return;
     }
@@ -33,7 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let mounted = true;
 
     const loadRoleFromDb = async (userId: string) => {
-      const { data } = await supabase
+      const { data } = await client
         .from('profiles')
         .select('role')
         .eq('id', userId)
@@ -43,7 +44,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    supabase.auth.getSession().then(({ data }) => {
+    client.auth.getSession().then(({ data }) => {
       if (!mounted) return;
       setSession(data.session);
       if (data.session?.user) {
@@ -55,7 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     });
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: sub } = client.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession);
       if (nextSession?.user) {
         loadRoleFromDb(nextSession.user.id);
