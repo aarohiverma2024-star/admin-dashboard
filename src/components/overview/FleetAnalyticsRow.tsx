@@ -43,13 +43,13 @@ const ILLUSTRATIVE_ACTIVITY = [
 ];
 
 const TOOLTIP_STYLE = {
-  backgroundColor: '#101B2D',
-  border: 'none',
+  backgroundColor: '#0B1220',
+  border: '1px solid rgba(255,255,255,0.12)',
   borderRadius: '8px',
   padding: '8px 10px',
   fontSize: '12px',
   color: '#F8FAFC',
-  boxShadow: '0 8px 24px rgba(16, 27, 45, 0.18)',
+  boxShadow: '0 12px 28px rgba(0, 0, 0, 0.55)',
 };
 
 export function FleetAnalyticsRow({
@@ -71,10 +71,10 @@ export function FleetAnalyticsRow({
   const socBuckets = useMemo(() => {
     const b = [
       { range: '0–20%', count: 0, fill: '#F59E0B' },
-      { range: '21–40%', count: 0, fill: '#94A3B8' },
+      { range: '21–40%', count: 0, fill: '#475569' },
       { range: '41–60%', count: 0, fill: '#64748B' },
       { range: '61–80%', count: 0, fill: '#356AE6' },
-      { range: '81–100%', count: 0, fill: '#101B2D' },
+      { range: '81–100%', count: 0, fill: '#10B981' },
     ];
     for (const pack of batteries) {
       if (pack.soc <= 20) b[0].count++;
@@ -87,13 +87,13 @@ export function FleetAnalyticsRow({
   }, [batteries]);
 
   return (
-    <section className="bg-white border border-[#E6EAF0] rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#EFF2F7]">
-      {/* 1. Fleet Health Distribution */}
+    <section className="nmc-panel rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-white/[0.06]">
+      {/* 1. Fleet Health Donut */}
       <div className="lg:col-span-4 p-5 flex flex-col justify-between">
         <div>
-          <h3 className="text-[13px] font-semibold text-[#101B2D]">Fleet Health</h3>
-          <p className="text-[11.5px] text-[#8492A6] mt-0.5">
-            Click a status to filter inventory
+          <h3 className="text-[13px] font-semibold text-white">Fleet Health Distribution</h3>
+          <p className="text-[11.5px] text-slate-400 mt-0.5">
+            Click any status to filter inventory
           </p>
         </div>
 
@@ -109,25 +109,22 @@ export function FleetAnalyticsRow({
                   cy="50%"
                   innerRadius={52}
                   outerRadius={70}
-                  paddingAngle={2}
+                  paddingAngle={2.5}
                   onClick={(entry) => onSelectStatus(entry.status as BatteryStatus)}
                   className="cursor-pointer outline-none"
                 >
                   {donutData.map((d) => (
-                    <Cell key={d.status} fill={d.color} stroke="#FFFFFF" strokeWidth={2} />
+                    <Cell key={d.status} fill={d.color} stroke="#0E1420" strokeWidth={2} />
                   ))}
                 </Pie>
-                <Tooltip
-                  contentStyle={TOOLTIP_STYLE}
-                  itemStyle={{ color: '#F8FAFC' }}
-                />
+                <Tooltip contentStyle={TOOLTIP_STYLE} itemStyle={{ color: '#F8FAFC' }} />
               </PieChart>
             </ResponsiveContainer>
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-xl font-semibold text-[#101B2D] tabular-nums tracking-tight">
+              <span className="text-xl font-semibold text-white tabular-nums tracking-tight">
                 {batteries.length}
               </span>
-              <span className="text-[10px] text-[#8492A6]">packs</span>
+              <span className="text-[10px] text-slate-500">packs</span>
             </div>
           </div>
 
@@ -137,16 +134,16 @@ export function FleetAnalyticsRow({
                 key={d.status}
                 type="button"
                 onClick={() => onSelectStatus(d.status)}
-                className="w-full flex items-center justify-between px-2 py-1 rounded-md hover:bg-[#F4F6FA] text-xs transition-colors cursor-pointer"
+                className="w-full flex items-center justify-between px-2 py-1 rounded-md hover:bg-white/[0.05] text-xs transition-colors cursor-pointer"
               >
-                <span className="flex items-center gap-2 text-[#536278]">
+                <span className="flex items-center gap-2 text-slate-300">
                   <span
                     className="w-1.5 h-1.5 rounded-full shrink-0"
                     style={{ backgroundColor: d.color }}
                   />
                   <span>{d.name}</span>
                 </span>
-                <span className="font-medium text-[#101B2D] tabular-nums">{d.value}</span>
+                <span className="font-medium text-white tabular-nums">{d.value}</span>
               </button>
             ))}
           </div>
@@ -157,31 +154,31 @@ export function FleetAnalyticsRow({
       <div className="lg:col-span-4 p-5 flex flex-col justify-between">
         <div className="flex items-baseline justify-between gap-2 mb-3">
           <div>
-            <h3 className="text-[13px] font-semibold text-[#101B2D]">SOC Distribution</h3>
-            <p className="text-[11.5px] text-[#8492A6] mt-0.5">
-              Packs grouped by charge level
+            <h3 className="text-[13px] font-semibold text-white">SOC Distribution</h3>
+            <p className="text-[11.5px] text-slate-400 mt-0.5">
+              Packs grouped by charge band
             </p>
           </div>
-          <span className="text-[10.5px] text-[#8492A6]">Sample</span>
+          <span className="text-[10.5px] text-slate-500">Sample</span>
         </div>
 
         <div className="h-[168px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={socBuckets} margin={{ top: 6, right: 4, left: -24, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="2 4" stroke="#EFF2F7" vertical={false} />
+              <CartesianGrid strokeDasharray="2 4" stroke="rgba(255,255,255,0.06)" vertical={false} />
               <XAxis
                 dataKey="range"
-                tick={{ fontSize: 11, fill: '#8492A6' }}
+                tick={{ fontSize: 11, fill: '#64748B' }}
                 tickLine={false}
                 axisLine={false}
               />
               <YAxis
-                tick={{ fontSize: 11, fill: '#8492A6' }}
+                tick={{ fontSize: 11, fill: '#64748B' }}
                 tickLine={false}
                 axisLine={false}
               />
               <Tooltip
-                cursor={{ fill: '#F4F6FA' }}
+                cursor={{ fill: 'rgba(255,255,255,0.04)' }}
                 contentStyle={TOOLTIP_STYLE}
                 itemStyle={{ color: '#F8FAFC' }}
                 labelStyle={{ color: '#94A3B8', marginBottom: '2px' }}
@@ -200,14 +197,14 @@ export function FleetAnalyticsRow({
       <div className="lg:col-span-4 p-5 flex flex-col justify-between">
         <div className="flex items-baseline justify-between gap-2 mb-3">
           <div>
-            <h3 className="text-[13px] font-semibold text-[#101B2D]">
+            <h3 className="text-[13px] font-semibold text-white">
               Charging vs Discharging
             </h3>
-            <p className="text-[11.5px] text-[#8492A6] mt-0.5">
+            <p className="text-[11.5px] text-slate-400 mt-0.5">
               24-hour active pack profile (IST)
             </p>
           </div>
-          <div className="flex items-center gap-3 text-[11px] text-[#536278]">
+          <div className="flex items-center gap-3 text-[11px] text-slate-400">
             <span className="inline-flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
               Charge
@@ -225,15 +222,15 @@ export function FleetAnalyticsRow({
               data={ILLUSTRATIVE_ACTIVITY}
               margin={{ top: 6, right: 6, left: -24, bottom: 0 }}
             >
-              <CartesianGrid strokeDasharray="2 4" stroke="#EFF2F7" vertical={false} />
+              <CartesianGrid strokeDasharray="2 4" stroke="rgba(255,255,255,0.06)" vertical={false} />
               <XAxis
                 dataKey="time"
-                tick={{ fontSize: 11, fill: '#8492A6' }}
+                tick={{ fontSize: 11, fill: '#64748B' }}
                 tickLine={false}
                 axisLine={false}
               />
               <YAxis
-                tick={{ fontSize: 11, fill: '#8492A6' }}
+                tick={{ fontSize: 11, fill: '#64748B' }}
                 tickLine={false}
                 axisLine={false}
               />
@@ -249,8 +246,8 @@ export function FleetAnalyticsRow({
                 name="Charging"
                 stroke="#10B981"
                 fill="#10B981"
-                fillOpacity={0.08}
-                strokeWidth={1.8}
+                fillOpacity={0.14}
+                strokeWidth={2}
               />
               <Area
                 type="monotone"
@@ -258,8 +255,8 @@ export function FleetAnalyticsRow({
                 name="Discharging"
                 stroke="#3B82F6"
                 fill="#3B82F6"
-                fillOpacity={0.07}
-                strokeWidth={1.8}
+                fillOpacity={0.12}
+                strokeWidth={2}
               />
             </AreaChart>
           </ResponsiveContainer>
