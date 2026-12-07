@@ -82,45 +82,41 @@ export function BatteryDetailDrawer({
     <div className="fixed inset-0 z-50 flex justify-end">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[#0B1324]/50 backdrop-blur-[1px]"
+        className="fixed inset-0 bg-[#0B1220]/45 backdrop-blur-[1px]"
         onClick={onClose}
       />
 
       {/* Detail Workspace Drawer */}
-      <div className="relative z-10 w-full md:w-[820px] lg:w-[940px] xl:w-[1000px] max-w-full h-full bg-[#F4F6FA] shadow-2xl flex flex-col border-l border-[#E4E9F1]">
-        {/* Sticky Identity Header */}
-        <div className="bg-white border-b border-[#E4E9F1] px-5 pt-4 pb-3 shrink-0">
+      <div className="animate-drawer-in relative z-10 w-full md:w-[820px] lg:w-[940px] xl:w-[1020px] max-w-full h-full bg-[#F4F6FA] shadow-2xl flex flex-col border-l border-[#E6EAF0]">
+        {/* Sticky Header */}
+        <div className="bg-white border-b border-[#E6EAF0] px-6 pt-4 shrink-0">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <div className="flex items-center gap-2.5 flex-wrap">
-                <h2 className="text-lg font-bold font-mono text-[#101B2D]">
+                <h2 className="text-[18px] font-semibold font-mono text-[#101B2D] tracking-tight">
                   {battery.id}
                 </h2>
                 <StatusBadge status={status} size="md" />
-                <span className="text-xs font-medium text-[#5B6B82]">
-                  {battery.nickname}
-                </span>
+                <span className="text-xs text-[#8492A6]">{battery.nickname}</span>
               </div>
 
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#5B6B82]">
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#536278]">
                 <div>
-                  <span className="text-[#8795A8]">Customer: </span>
+                  <span className="text-[#8492A6]">Customer: </span>
                   {battery.customerEmail ? (
                     <span className="font-medium text-[#101B2D]">
                       {battery.customerName}{' '}
-                      <span className="text-[#5B6B82] font-normal">
+                      <span className="text-[#8492A6] font-normal">
                         ({battery.customerEmail})
                       </span>
                     </span>
                   ) : (
-                    <span className="italic text-[#8795A8]">Unassigned</span>
+                    <span className="text-[#8492A6]">Unassigned</span>
                   )}
                 </div>
                 <div className="tabular-nums">
-                  <span className="text-[#8795A8]">Last seen: </span>
-                  <span className="font-medium text-[#101B2D]">
-                    {formatDateTimeIST(battery.lastSeenIso)}
-                  </span>
+                  <span className="text-[#8492A6]">Last seen: </span>
+                  <span className="text-[#101B2D]">{formatDateTimeIST(battery.lastSeenIso)}</span>
                 </div>
               </div>
             </div>
@@ -129,7 +125,7 @@ export function BatteryDetailDrawer({
               <button
                 type="button"
                 onClick={() => onOpenAssignment(battery)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#356AE6] hover:bg-[#2958C7] text-white text-xs font-medium transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-[#356AE6] hover:bg-[#2857C8] text-white text-xs font-medium transition-colors cursor-pointer"
               >
                 {battery.customerEmail ? (
                   <>
@@ -146,16 +142,16 @@ export function BatteryDetailDrawer({
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-lg text-[#5B6B82] hover:text-[#101B2D] hover:bg-slate-100 cursor-pointer"
+                className="p-1.5 rounded-md text-[#8492A6] hover:text-[#101B2D] hover:bg-[#F4F6FA] cursor-pointer"
                 aria-label="Close battery details"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          {/* 6-Tab Workspace Navigation */}
-          <div className="flex items-center gap-1 mt-3.5 pt-3 border-t border-[#F1F4F9] overflow-x-auto">
+          {/* Linear Underline Tab Bar */}
+          <div className="flex items-center gap-5 mt-4 overflow-x-auto">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -164,13 +160,15 @@ export function BatteryDetailDrawer({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 pb-2.5 text-[12.5px] font-medium border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
                     isActive
-                      ? 'bg-[#EFF4FF] text-[#2958C7] font-semibold'
-                      : 'text-[#5B6B82] hover:bg-slate-100 hover:text-[#101B2D]'
+                      ? 'border-[#356AE6] text-[#101B2D]'
+                      : 'border-transparent text-[#8492A6] hover:text-[#536278]'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" />
+                  <Icon
+                    className={`w-3.5 h-3.5 ${isActive ? 'text-[#356AE6]' : 'text-[#8492A6]'}`}
+                  />
                   <span>{tab.label}</span>
                 </button>
               );
@@ -179,90 +177,75 @@ export function BatteryDetailDrawer({
         </div>
 
         {/* Scrollable Workspace Content */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-5">
+        <div className="flex-1 overflow-y-auto p-6 space-y-5">
           {activeTab === 'overview' && (
             <>
               <TelemetryCard battery={battery} status={status} />
 
-              {/* PDF Engineering Definitions & Pending Confirmations */}
-              <div className="bg-white border border-[#E4E9F1] rounded-xl p-4 space-y-2.5 text-xs text-[#5B6B82]">
-                <div className="flex items-center gap-1.5 font-semibold text-[#101B2D]">
-                  <Info className="w-4 h-4 text-[#356AE6]" />
-                  <span>Daly BMS Measurement Definitions</span>
-                </div>
-                <ul className="space-y-1.5 list-disc pl-4 leading-relaxed">
-                  <li>
-                    <strong className="text-[#101B2D]">Battery SOC (%):</strong> Calculated via
-                    coulomb counting from the Daly BMS, recalibrated at rest. Target accuracy
-                    remains a <em>pending client decision</em>.
-                  </li>
-                  <li>
-                    <strong className="text-[#101B2D]">Terminal Voltage (V):</strong> Pack terminal
-                    voltage measured under load/charge by Daly BMS (distinct from resting voltage).
-                  </li>
-                  <li>
-                    <strong className="text-[#101B2D]">Current (A):</strong> Positive (+) indicates
-                    charging; negative (−) indicates discharging. Sign convention to be confirmed
-                    with Daly prior to production hardware integration.
-                  </li>
-                </ul>
-              </div>
+              {/* Main 3D Inspection Surface directly in Overview */}
+              <Battery3DViewer battery={battery} status={status} />
 
-              {/* Quick Jump Summary Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {/* Compact Summary Row */}
+              <div className="bg-white border border-[#E6EAF0] rounded-xl overflow-hidden grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#EFF2F7]">
                 <button
                   type="button"
-                  onClick={() => setActiveTab('3d-inspection')}
-                  className="p-4 rounded-xl bg-white border border-[#E4E9F1] hover:border-[#356AE6]/50 text-left transition-colors cursor-pointer"
+                  onClick={() => setActiveTab('location')}
+                  className="p-4 text-left hover:bg-[#FAFBFD] transition-colors cursor-pointer"
                 >
-                  <div className="flex items-center justify-between text-xs font-semibold text-[#356AE6]">
-                    <span>3D Pack Inspection</span>
-                    <Box className="w-4 h-4" />
+                  <div className="text-[11px] text-[#8492A6]">Lifetime Odometer</div>
+                  <div className="text-[15px] font-semibold text-[#101B2D] mt-1 tabular-nums">
+                    {formatKm(battery.odometer.lifetimeOdometerKm)}
                   </div>
-                  <div className="text-sm font-semibold text-[#101B2D] mt-1.5">
-                    360° Interactive Model
+                  <div className="text-[11.5px] text-[#536278] mt-0.5 truncate">
+                    {battery.location.hubName}, {battery.location.city} →
                   </div>
-                  <p className="text-[11px] text-[#5B6B82] mt-0.5">
-                    Orbit, explode components &amp; inspect technical x-ray →
-                  </p>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => setActiveTab('location')}
-                  className="p-4 rounded-xl bg-white border border-[#E4E9F1] hover:border-[#356AE6]/50 text-left transition-colors cursor-pointer"
+                  onClick={() => setActiveTab('telemetry')}
+                  className="p-4 text-left hover:bg-[#FAFBFD] transition-colors cursor-pointer"
                 >
-                  <div className="flex items-center justify-between text-xs font-semibold text-[#5B6B82]">
-                    <span>Location &amp; Odometer</span>
-                    <MapPin className="w-4 h-4 text-[#356AE6]" />
+                  <div className="text-[11px] text-[#8492A6]">Last Charge Session</div>
+                  <div className="text-[15px] font-semibold text-[#10B981] mt-1 tabular-nums">
+                    +{battery.lastChargeSession.energyAddedKwh.toFixed(2)} kWh
                   </div>
-                  <div className="text-sm font-semibold text-[#101B2D] mt-1.5 tabular-nums">
-                    {formatKm(battery.odometer.lifetimeOdometerKm)}
+                  <div className="text-[11.5px] text-[#536278] mt-0.5 tabular-nums">
+                    {battery.lastChargeSession.startSoc}% → {battery.lastChargeSession.endSoc}% ·
+                    View graph →
                   </div>
-                  <p className="text-[11px] text-[#5B6B82] mt-0.5 truncate">
-                    {battery.location.hubName}, {battery.location.city}
-                  </p>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setActiveTab('sim')}
-                  className="p-4 rounded-xl bg-white border border-[#E4E9F1] hover:border-[#356AE6]/50 text-left transition-colors cursor-pointer"
+                  className="p-4 text-left hover:bg-[#FAFBFD] transition-colors cursor-pointer"
                 >
-                  <div className="flex items-center justify-between text-xs font-semibold text-[#5B6B82]">
-                    <span>SIM Status (Admin)</span>
-                    <Smartphone className="w-4 h-4 text-[#356AE6]" />
-                  </div>
+                  <div className="text-[11px] text-[#8492A6]">SIM Status (Admin)</div>
                   <div className="mt-1.5">
                     <SimStatusBadge
                       status={simStatus}
                       daysRemaining={battery.sim.daysRemaining}
                     />
                   </div>
-                  <p className="text-[11px] text-[#5B6B82] mt-1">
+                  <div className="text-[11.5px] text-[#536278] mt-1">
                     {battery.sim.carrier} · Carrier API pending
-                  </p>
+                  </div>
                 </button>
+              </div>
+
+              {/* PDF Daly BMS Definitions */}
+              <div className="px-4 py-3.5 rounded-xl bg-white border border-[#E6EAF0] text-xs text-[#536278] space-y-1.5">
+                <div className="flex items-center gap-1.5 font-semibold text-[#101B2D]">
+                  <Info className="w-3.5 h-3.5 text-[#356AE6]" />
+                  <span>Daly BMS Telemetry Notes</span>
+                </div>
+                <p className="leading-relaxed">
+                  SOC is calculated via coulomb counting recalibrated at rest (accuracy target
+                  pending client confirmation). Terminal Voltage is measured under load/charge by
+                  Daly BMS. Positive current indicates charging; negative indicates discharging
+                  (sign convention to be confirmed with Daly before production).
+                </p>
               </div>
             </>
           )}

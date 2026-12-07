@@ -1,7 +1,6 @@
 import {
   CartesianGrid,
   ComposedChart,
-  Legend,
   Line,
   ReferenceLine,
   ResponsiveContainer,
@@ -20,39 +19,45 @@ export function ChargeHistoryChart({ battery }: ChargeHistoryChartProps) {
   const session = battery.lastChargeSession;
 
   return (
-    <div className="bg-white border border-[#E4E9F1] rounded-xl p-4 space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <div className="bg-white border border-[#E6EAF0] rounded-xl overflow-hidden">
+      <div className="px-5 py-3.5 border-b border-[#EFF2F7] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">
-            <h4 className="text-sm font-semibold text-[#172338]">
-              Charge &amp; Telemetry History
+            <h4 className="text-[13.5px] font-semibold text-[#101B2D]">
+              Last Charge Voltage &amp; Current
             </h4>
-            <span className="px-2 py-0.5 rounded-full bg-slate-100 text-[#5B6B82] text-[10px] font-medium">
-              Illustrative Sample Data
-            </span>
+            <span className="text-[10.5px] text-[#8492A6]">Illustrative sample</span>
           </div>
-          <p className="text-xs text-[#5B6B82] mt-0.5">
-            Terminal Voltage (V) vs Pack Current (A) · Positive current = charging, negative = discharging
+          <p className="text-[11.5px] text-[#8492A6] mt-0.5">
+            Terminal Voltage (V) vs Pack Current (A) · Positive = charging, negative = discharging
           </p>
         </div>
-        <span className="text-[11px] text-[#8795A8] tabular-nums">
-          Last updated: {formatDateTimeIST(battery.lastUpdatedIso)}
-        </span>
+
+        <div className="flex items-center gap-4 text-[11.5px] text-[#536278]">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2 h-0.5 bg-[#356AE6] rounded" />
+            Terminal V
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2 h-0.5 bg-[#10B981] rounded" />
+            Current (A)
+          </span>
+        </div>
       </div>
 
       {/* Dual-series chart */}
-      <div className="h-[240px] w-full">
+      <div className="px-4 pt-4 pb-2 h-[250px] w-full">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart
             data={battery.chargeHistory}
-            margin={{ top: 8, right: 8, left: -12, bottom: 0 }}
+            margin={{ top: 6, right: 6, left: -14, bottom: 0 }}
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="#EEF2F7" vertical={false} />
+            <CartesianGrid strokeDasharray="2 4" stroke="#EFF2F7" vertical={false} />
             <XAxis
               dataKey="time"
-              tick={{ fontSize: 11, fill: '#64748B' }}
+              tick={{ fontSize: 11, fill: '#8492A6' }}
               tickLine={false}
-              axisLine={{ stroke: '#E4E9F1' }}
+              axisLine={false}
             />
             <YAxis
               yAxisId="voltage"
@@ -67,87 +72,87 @@ export function ChargeHistoryChart({ battery }: ChargeHistoryChartProps) {
               yAxisId="current"
               orientation="right"
               domain={[-30, 26]}
-              tick={{ fontSize: 11, fill: '#16A34A' }}
+              tick={{ fontSize: 11, fill: '#10B981' }}
               tickLine={false}
               axisLine={false}
               unit=" A"
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: '#FFFFFF',
-                borderColor: '#E4E9F1',
-                borderRadius: '10px',
+                backgroundColor: '#101B2D',
+                border: 'none',
+                borderRadius: '8px',
+                padding: '8px 10px',
                 fontSize: '12px',
-                boxShadow: '0 4px 12px rgba(15,23,42,0.08)',
+                color: '#F8FAFC',
+                boxShadow: '0 8px 24px rgba(16, 27, 45, 0.2)',
               }}
+              itemStyle={{ color: '#F8FAFC' }}
+              labelStyle={{ color: '#94A3B8', marginBottom: '2px' }}
               formatter={(value: number, name: string) => {
                 if (name === 'Terminal Voltage') return [`${value.toFixed(1)} V`, name];
                 const sign = value > 0 ? '+' : '';
                 return [`${sign}${value.toFixed(1)} A`, name];
               }}
-              labelFormatter={(label) => `Time: ${label} IST`}
+              labelFormatter={(label) => `${label} IST`}
             />
-            <Legend
-              wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }}
-              iconType="circle"
-            />
-            <ReferenceLine yAxisId="current" y={0} stroke="#CBD5E1" strokeDasharray="4 4" />
+            <ReferenceLine yAxisId="current" y={0} stroke="#CBD5E1" strokeDasharray="3 3" />
             <Line
               yAxisId="voltage"
               type="monotone"
               dataKey="terminalVoltage"
               name="Terminal Voltage"
               stroke="#356AE6"
-              strokeWidth={2.2}
+              strokeWidth={2}
               dot={false}
-              activeDot={{ r: 4, fill: '#356AE6' }}
+              activeDot={{ r: 4, fill: '#356AE6', stroke: '#FFFFFF', strokeWidth: 2 }}
             />
             <Line
               yAxisId="current"
               type="monotone"
               dataKey="current"
               name="Pack Current"
-              stroke="#16A34A"
-              strokeWidth={2}
+              stroke="#10B981"
+              strokeWidth={1.9}
               dot={false}
-              activeDot={{ r: 4, fill: '#16A34A' }}
+              activeDot={{ r: 4, fill: '#10B981', stroke: '#FFFFFF', strokeWidth: 2 }}
             />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
 
-      {/* Last Charge Session Summary */}
-      <div className="pt-3 border-t border-[#F1F4F9]">
-        <div className="text-xs font-semibold text-[#172338] mb-2">
-          Last Charge Session (Illustrative)
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
-          <div className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#EEF2F7]">
-            <div className="text-[11px] text-[#8795A8]">Window (IST)</div>
-            <div className="font-semibold text-[#172338] mt-0.5 tabular-nums">
-              {formatTimeIST(session.startTimeIso).replace(' IST', '')} –{' '}
-              {formatTimeIST(session.endTimeIso)}
-            </div>
-          </div>
-          <div className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#EEF2F7]">
-            <div className="text-[11px] text-[#8795A8]">SOC Gained</div>
-            <div className="font-semibold text-emerald-700 mt-0.5 tabular-nums">
-              {session.startSoc}% → {session.endSoc}%
-            </div>
-          </div>
-          <div className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#EEF2F7]">
-            <div className="text-[11px] text-[#8795A8]">Energy Added</div>
-            <div className="font-semibold text-[#172338] mt-0.5 tabular-nums">
-              +{session.energyAddedKwh.toFixed(2)} kWh
-            </div>
-          </div>
-          <div className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#EEF2F7]">
-            <div className="text-[11px] text-[#8795A8]">Peak Current / Duration</div>
-            <div className="font-semibold text-[#172338] mt-0.5 tabular-nums">
-              +{session.peakCurrentA.toFixed(1)} A · {session.durationMins}m
-            </div>
+      {/* Unified Last Charge Session Strip */}
+      <div className="border-t border-[#EFF2F7] bg-[#FAFBFD] grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#EFF2F7] text-xs">
+        <div className="px-4 py-3">
+          <div className="text-[10.5px] text-[#8492A6]">Session Window</div>
+          <div className="font-semibold text-[#101B2D] mt-0.5 tabular-nums">
+            {formatTimeIST(session.startTimeIso).replace(' IST', '')} –{' '}
+            {formatTimeIST(session.endTimeIso)}
           </div>
         </div>
+        <div className="px-4 py-3">
+          <div className="text-[10.5px] text-[#8492A6]">SOC Gained</div>
+          <div className="font-semibold text-[#10B981] mt-0.5 tabular-nums">
+            {session.startSoc}% → {session.endSoc}%
+          </div>
+        </div>
+        <div className="px-4 py-3">
+          <div className="text-[10.5px] text-[#8492A6]">Energy Added</div>
+          <div className="font-semibold text-[#101B2D] mt-0.5 tabular-nums">
+            +{session.energyAddedKwh.toFixed(2)} kWh
+          </div>
+        </div>
+        <div className="px-4 py-3">
+          <div className="text-[10.5px] text-[#8492A6]">Peak / Duration</div>
+          <div className="font-semibold text-[#101B2D] mt-0.5 tabular-nums">
+            +{session.peakCurrentA.toFixed(1)} A · {session.durationMins}m
+          </div>
+        </div>
+      </div>
+
+      <div className="px-5 py-2 border-t border-[#EFF2F7] flex items-center justify-between text-[10.5px] text-[#8492A6]">
+        <span>Daly BMS coulomb-counted session summary</span>
+        <span className="tabular-nums">Updated {formatDateTimeIST(battery.lastUpdatedIso)}</span>
       </div>
     </div>
   );

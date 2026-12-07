@@ -1,9 +1,9 @@
-import { Activity, Battery, Gauge, Zap } from 'lucide-react';
 import { BatteryPack, BatteryStatus } from '../../types/battery';
 import {
   formatCurrent,
   formatDateTimeIST,
   formatVoltage,
+  STATUS_HEX,
   STATUS_META,
 } from '../../utils/formatters';
 
@@ -19,128 +19,101 @@ export function TelemetryCard({ battery, status }: TelemetryCardProps) {
     battery.current > 0
       ? 'Charging (+)'
       : battery.current < 0
-      ? 'Discharging (-)'
+      ? 'Discharging (−)'
       : 'No load (0 A)';
 
   return (
     <div className="space-y-2.5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#5B6B82]">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8492A6]">
             Daly BMS Telemetry
-          </h3>
+          </span>
           {isOffline && (
-            <span className="px-2 py-0.5 rounded bg-slate-200 text-slate-600 text-[10px] font-semibold">
-              Offline · Last-known values
+            <span className="px-1.5 py-0.5 rounded bg-slate-200/80 text-[#536278] text-[10px] font-medium">
+              Offline · Last-known
             </span>
           )}
         </div>
-        <span className="text-[11px] text-[#8795A8] tabular-nums">
-          Last updated: {formatDateTimeIST(battery.lastUpdatedIso)}
+        <span className="text-[11px] text-[#8492A6] tabular-nums">
+          Updated {formatDateTimeIST(battery.lastUpdatedIso)}
         </span>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      {/* Unified 4-metric strip (Linear / Stripe style) */}
+      <div
+        className={`bg-white border border-[#E6EAF0] rounded-xl overflow-hidden grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#EFF2F7] ${
+          isOffline ? 'opacity-65' : ''
+        }`}
+      >
         {/* SOC */}
-        <div
-          className={`p-3 rounded-xl border border-[#E4E9F1] bg-white ${
-            isOffline ? 'opacity-65' : ''
-          }`}
-        >
-          <div className="flex items-center justify-between text-[11px] font-medium text-[#5B6B82]">
-            <span>Battery SOC</span>
-            <Battery className="w-3.5 h-3.5 text-[#356AE6]" />
-          </div>
-          <div className="text-xl font-bold text-[#172338] mt-1 tabular-nums">
+        <div className="px-4 py-3.5">
+          <div className="text-[11px] font-medium text-[#8492A6]">Battery SOC</div>
+          <div className="text-[22px] font-semibold text-[#101B2D] mt-1 leading-none tabular-nums">
             {battery.soc}%
           </div>
-          <div className="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+          <div className="mt-2 h-1 w-full rounded-full bg-slate-100 overflow-hidden">
             <div
-              className={`h-full rounded-full ${
-                isOffline
-                  ? 'bg-slate-400'
-                  : status === 'low'
-                  ? 'bg-amber-500'
-                  : status === 'fault'
-                  ? 'bg-red-500'
-                  : status === 'charging'
-                  ? 'bg-emerald-500'
-                  : 'bg-[#356AE6]'
-              }`}
-              style={{ width: `${battery.soc}%` }}
+              className="h-full rounded-full transition-all"
+              style={{
+                width: `${battery.soc}%`,
+                backgroundColor: isOffline ? '#94A3B8' : STATUS_HEX[status],
+              }}
             />
           </div>
         </div>
 
         {/* Terminal Voltage */}
         <div
-          className={`p-3 rounded-xl border border-[#E4E9F1] bg-white ${
-            isOffline ? 'opacity-65' : ''
-          }`}
+          className="px-4 py-3.5"
           title="Pack terminal voltage from Daly BMS (differs from resting voltage under load/charge)"
         >
-          <div className="flex items-center justify-between text-[11px] font-medium text-[#5B6B82]">
-            <span>Terminal Voltage</span>
-            <Zap className="w-3.5 h-3.5 text-amber-500" />
-          </div>
-          <div className="text-xl font-bold text-[#172338] mt-1 tabular-nums">
+          <div className="text-[11px] font-medium text-[#8492A6]">Terminal Voltage</div>
+          <div className="text-[22px] font-semibold text-[#101B2D] mt-1 leading-none tabular-nums">
             {formatVoltage(battery.terminalVoltage)}
           </div>
-          <div className="text-[11px] text-[#8795A8] mt-1 truncate">
-            Daly BMS under load
-          </div>
+          <div className="text-[11px] text-[#8492A6] mt-1.5 truncate">Daly BMS under load</div>
         </div>
 
-        {/* Current */}
-        <div
-          className={`p-3 rounded-xl border border-[#E4E9F1] bg-white ${
-            isOffline ? 'opacity-65' : ''
-          }`}
-        >
-          <div className="flex items-center justify-between text-[11px] font-medium text-[#5B6B82]">
-            <span>Pack Current</span>
-            <Activity className="w-3.5 h-3.5 text-emerald-600" />
-          </div>
+        {/* Pack Current */}
+        <div className="px-4 py-3.5">
+          <div className="text-[11px] font-medium text-[#8492A6]">Pack Current</div>
           <div
-            className={`text-xl font-bold mt-1 tabular-nums ${
+            className={`text-[22px] font-semibold mt-1 leading-none tabular-nums ${
               isOffline
-                ? 'text-slate-500'
+                ? 'text-[#64748B]'
                 : battery.current > 0
-                ? 'text-emerald-600'
+                ? 'text-[#10B981]'
                 : battery.current < 0
-                ? 'text-[#356AE6]'
-                : 'text-[#172338]'
+                ? 'text-[#3B82F6]'
+                : 'text-[#101B2D]'
             }`}
           >
             {formatCurrent(battery.current)}
           </div>
-          <div className="text-[11px] text-[#8795A8] mt-1 truncate">
-            {currentDirection}
-          </div>
+          <div className="text-[11px] text-[#8492A6] mt-1.5 truncate">{currentDirection}</div>
         </div>
 
-        {/* Charging/Discharging State */}
-        <div
-          className={`p-3 rounded-xl border border-[#E4E9F1] bg-white ${
-            isOffline ? 'opacity-65' : ''
-          }`}
-        >
-          <div className="flex items-center justify-between text-[11px] font-medium text-[#5B6B82]">
-            <span>Pack State</span>
-            <Gauge className="w-3.5 h-3.5 text-[#5B6B82]" />
+        {/* State & Temp */}
+        <div className="px-4 py-3.5">
+          <div className="text-[11px] font-medium text-[#8492A6]">Pack State</div>
+          <div className="flex items-center gap-1.5 mt-1.5">
+            <span
+              className="w-2 h-2 rounded-full shrink-0"
+              style={{ backgroundColor: STATUS_HEX[status] }}
+            />
+            <span className="text-[15px] font-semibold text-[#101B2D] truncate">
+              {STATUS_META[status].label}
+            </span>
           </div>
-          <div className="text-base font-bold text-[#172338] mt-1.5 truncate">
-            {STATUS_META[status].label}
-          </div>
-          <div className="text-[11px] text-[#8795A8] mt-1 tabular-nums">
-            Temp {battery.packTempC.toFixed(1)} °C
+          <div className="text-[11px] text-[#8492A6] mt-1.5 tabular-nums">
+            Pack temp {battery.packTempC.toFixed(1)} °C
           </div>
         </div>
       </div>
 
-      {/* Daly BMS note & Fault banner if applicable */}
       {battery.faultMessage && (
-        <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800">
+        <div className="px-3.5 py-2.5 rounded-lg bg-red-50/80 border border-red-200/80 text-xs text-red-800">
           <span className="font-semibold">{battery.faultCode}:</span> {battery.faultMessage}
         </div>
       )}
