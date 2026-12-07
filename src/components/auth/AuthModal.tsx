@@ -57,18 +57,18 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
   return (
     <div className="fixed inset-0 z-[65] flex items-center justify-center p-4">
       <div className="fixed inset-0 bg-[#0B1324]/60 backdrop-blur-[1px]" onClick={onClose} />
-      <div className="animate-popover-in relative z-10 w-full max-w-md bg-[#0E1420] border border-white/[0.1] rounded-xl shadow-2xl overflow-hidden text-slate-200">
-        <div className="px-5 py-4 border-b border-white/[0.07] flex items-center justify-between">
+      <div className="relative z-10 w-full max-w-md bg-white border border-[#E4E9F1] rounded-xl shadow-2xl overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#E4E9F1] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#60A5FA]" />
-            <h3 className="text-sm font-semibold text-white">
+            <ShieldCheck className="w-4 h-4 text-[#356AE6]" />
+            <h3 className="text-sm font-semibold text-[#101B2D]">
               Authentication &amp; Session Security
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.06] cursor-pointer"
+            className="p-1 rounded-lg text-[#8795A8] hover:text-[#101B2D] hover:bg-slate-100 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>

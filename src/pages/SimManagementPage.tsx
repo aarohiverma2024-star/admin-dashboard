@@ -46,62 +46,65 @@ export function SimManagementPage({
 
   return (
     <div className="space-y-4">
-      <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-2.5 text-xs text-amber-200">
-        <AlertCircle className="w-4 h-4 text-[#F59E0B] shrink-0 mt-0.5" />
+      {/* Pending Carrier API Notice */}
+      <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-2.5 text-xs text-amber-950">
+        <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
         <div>
-          <span className="font-semibold text-amber-100">Carrier API Integration Pending:</span>{' '}
-          All SIM balances, recharge dates, and monthly data figures below are illustrative demo
-          records until telecom M2M APIs are integrated.
+          <span className="font-semibold">Carrier API Integration Pending:</span> All SIM balances,
+          recharge dates, and monthly data figures below are illustrative demo records. Automated
+          carrier sync and recharge triggers will be enabled once telecom M2M APIs are integrated.
         </div>
       </div>
 
-      <section className="nmc-panel rounded-xl overflow-hidden grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.06]">
+      {/* Unified SIM Metric Strip */}
+      <section className="bg-white border border-[#E6EAF0] rounded-xl overflow-hidden grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#EFF2F7]">
         <div className="px-5 py-4">
-          <div className="flex items-center gap-2 text-[12px] font-medium text-slate-400">
+          <div className="flex items-center gap-2 text-[12px] font-medium text-[#536278]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
             <span>Active SIMs (&gt;{simWarningDays}d remaining)</span>
           </div>
-          <div className="text-[26px] font-semibold text-white mt-1.5 leading-none tabular-nums">
+          <div className="text-[26px] font-semibold text-[#101B2D] mt-1.5 leading-none tabular-nums">
             {stats.active}
           </div>
-          <div className="text-[11px] text-slate-500 mt-1.5 tabular-nums">
+          <div className="text-[11px] text-[#8492A6] mt-1.5 tabular-nums">
             Updated {formatDateTimeIST(lastUpdatedIso)}
           </div>
         </div>
         <div className="px-5 py-4">
-          <div className="flex items-center gap-2 text-[12px] font-medium text-slate-400">
+          <div className="flex items-center gap-2 text-[12px] font-medium text-[#536278]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#F59E0B]" />
             <span>Recharge Due (≤{simWarningDays} days)</span>
           </div>
-          <div className="text-[26px] font-semibold text-[#FBBF24] mt-1.5 leading-none tabular-nums">
+          <div className="text-[26px] font-semibold text-[#B45309] mt-1.5 leading-none tabular-nums">
             {stats.dueSoon}
           </div>
-          <div className="text-[11px] text-slate-500 mt-1.5 tabular-nums">
+          <div className="text-[11px] text-[#8492A6] mt-1.5 tabular-nums">
             Updated {formatDateTimeIST(lastUpdatedIso)}
           </div>
         </div>
         <div className="px-5 py-4">
-          <div className="flex items-center gap-2 text-[12px] font-medium text-slate-400">
+          <div className="flex items-center gap-2 text-[12px] font-medium text-[#536278]">
             <span className="w-1.5 h-1.5 rounded-full bg-[#EF4444]" />
             <span>Expired SIMs</span>
           </div>
-          <div className="text-[26px] font-semibold text-[#F87171] mt-1.5 leading-none tabular-nums">
+          <div className="text-[26px] font-semibold text-[#DC2626] mt-1.5 leading-none tabular-nums">
             {stats.expired}
           </div>
-          <div className="text-[11px] text-slate-500 mt-1.5 tabular-nums">
+          <div className="text-[11px] text-[#8492A6] mt-1.5 tabular-nums">
             Updated {formatDateTimeIST(lastUpdatedIso)}
           </div>
         </div>
       </section>
 
-      <section className="nmc-panel rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      {/* SIM Table */}
+      <section className="bg-white border border-[#E4E9F1] rounded-xl shadow-[0_1px_2px_rgba(16,24,40,0.04)] overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#E4E9F1] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Smartphone className="w-4 h-4 text-[#60A5FA]" />
-            <h2 className="text-sm font-semibold text-white">
+            <Smartphone className="w-4 h-4 text-[#356AE6]" />
+            <h2 className="text-sm font-semibold text-[#172338]">
               Fleet SIM Inventory ({filtered.length})
             </h2>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#356AE6]/20 text-[#93C5FD] text-[10px] font-semibold">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EFF4FF] text-[#2958C7] text-[10px] font-semibold">
               <Shield className="w-2.5 h-2.5" />
               Admin Only
             </span>
@@ -111,7 +114,7 @@ export function SimManagementPage({
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as 'all' | SimStatus)}
-              className="h-8 px-2.5 rounded-md bg-[#0D1320] border border-white/[0.08] text-xs text-slate-200"
+              className="h-8 px-2.5 rounded-lg bg-white border border-[#E4E9F1] text-xs text-[#172338]"
             >
               <option value="all">All SIM statuses</option>
               <option value="expired">Expired</option>
@@ -121,7 +124,7 @@ export function SimManagementPage({
             <select
               value={carrierFilter}
               onChange={(e) => setCarrierFilter(e.target.value)}
-              className="h-8 px-2.5 rounded-md bg-[#0D1320] border border-white/[0.08] text-xs text-slate-200"
+              className="h-8 px-2.5 rounded-lg bg-white border border-[#E4E9F1] text-xs text-[#172338]"
             >
               <option value="all">All carriers</option>
               <option value="Airtel IoT">Airtel IoT</option>
@@ -134,47 +137,50 @@ export function SimManagementPage({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[820px]">
             <thead>
-              <tr className="bg-white/[0.02] border-b border-white/[0.06] text-[11px] font-medium text-slate-500">
-                <th className="py-2.5 pl-5 pr-3">Battery ID</th>
-                <th className="py-2.5 px-3">Carrier &amp; ICCID</th>
-                <th className="py-2.5 px-3">Status</th>
-                <th className="py-2.5 px-3">Recharge Date</th>
-                <th className="py-2.5 px-3">Expiry Date</th>
-                <th className="py-2.5 px-3">Balance</th>
-                <th className="py-2.5 pl-3 pr-5">Data Used (Month)</th>
+              <tr className="bg-[#F8FAFC] border-b border-[#E4E9F1] text-[11px] font-semibold uppercase tracking-wider text-[#5B6B82]">
+                <th className="py-3 pl-5 pr-3">Battery ID</th>
+                <th className="py-3 px-3">Carrier &amp; ICCID</th>
+                <th className="py-3 px-3">Status</th>
+                <th className="py-3 px-3">Recharge Date</th>
+                <th className="py-3 px-3">Expiry Date</th>
+                <th className="py-3 px-3">Balance</th>
+                <th className="py-3 pl-3 pr-5">Data Used (Month)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/[0.045] text-xs">
+            <tbody className="divide-y divide-[#F1F4F9] text-xs">
               {filtered.slice(0, 30).map((b) => {
                 const simStatus = getSimStatus(b.sim.daysRemaining, simWarningDays);
                 return (
-                  <tr key={b.id} className="hover:bg-white/[0.03]">
-                    <td className="py-2.5 pl-5 pr-3">
+                  <tr key={b.id} className="hover:bg-[#FAFBFD]">
+                    <td className="py-3 pl-5 pr-3">
                       <button
                         type="button"
                         onClick={() => onSelectBattery(b.id)}
-                        className="font-mono font-semibold text-[#60A5FA] hover:underline cursor-pointer"
+                        className="font-mono font-semibold text-[#356AE6] hover:underline cursor-pointer"
                       >
                         {b.id}
                       </button>
                     </td>
-                    <td className="py-2.5 px-3">
-                      <div className="font-medium text-white">{b.sim.carrier}</div>
-                      <div className="font-mono text-[11px] text-slate-500">{b.sim.iccid}</div>
+                    <td className="py-3 px-3">
+                      <div className="font-medium text-[#172338]">{b.sim.carrier}</div>
+                      <div className="font-mono text-[11px] text-[#8795A8]">{b.sim.iccid}</div>
                     </td>
-                    <td className="py-2.5 px-3">
-                      <SimStatusBadge status={simStatus} daysRemaining={b.sim.daysRemaining} />
+                    <td className="py-3 px-3">
+                      <SimStatusBadge
+                        status={simStatus}
+                        daysRemaining={b.sim.daysRemaining}
+                      />
                     </td>
-                    <td className="py-2.5 px-3 tabular-nums text-slate-400">
+                    <td className="py-3 px-3 tabular-nums text-[#5B6B82]">
                       {formatDateIST(b.sim.rechargeDateIso)}
                     </td>
-                    <td className="py-2.5 px-3 tabular-nums font-medium text-white">
+                    <td className="py-3 px-3 tabular-nums font-medium text-[#172338]">
                       {formatDateIST(b.sim.expiryDateIso)}
                     </td>
-                    <td className="py-2.5 px-3 tabular-nums text-slate-200">
+                    <td className="py-3 px-3 tabular-nums text-[#172338]">
                       ₹{b.sim.balanceInr}
                     </td>
-                    <td className="py-2.5 pl-3 pr-5 tabular-nums text-slate-400">
+                    <td className="py-3 pl-3 pr-5 tabular-nums text-[#5B6B82]">
                       {b.sim.dataUsedMb} / {b.sim.dataLimitMb} MB
                     </td>
                   </tr>
