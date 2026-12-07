@@ -14,7 +14,8 @@ import {
 import { getEffectiveStatus, getSimStatus } from '../utils/formatters';
 import { KPICard } from '../components/overview/KPICard';
 import { AlertSummary } from '../components/overview/AlertSummary';
-import { FleetStatusBreakdown } from '../components/overview/FleetStatusBreakdown';
+import { FleetAnalyticsRow } from '../components/overview/FleetAnalyticsRow';
+import { FleetGpsMap } from '../components/maps/FleetGpsMap';
 import { InventoryTable } from '../components/inventory/InventoryTable';
 import { InventoryFilterState } from '../components/inventory/SearchFilters';
 
@@ -138,15 +139,25 @@ export function OverviewPage({
         onFilterOffline={() => onQuickFilterStatus('offline')}
       />
 
-      {/* Fleet Status Breakdown */}
-      <FleetStatusBreakdown
+      {/* Front-Page Analytical Visualizations (Donut + SOC + Activity) */}
+      <FleetAnalyticsRow
+        batteries={batteries}
         counts={counts}
-        total={total}
         lastUpdatedIso={lastUpdatedIso}
         onSelectStatus={onQuickFilterStatus}
       />
 
-      {/* Primary Battery Inventory Table */}
+      {/* Prominent Fleet GPS Map Section */}
+      <FleetGpsMap
+        batteries={batteries}
+        lowThresholdPct={settings.lowBatteryThresholdPct}
+        lastUpdatedIso={lastUpdatedIso}
+        onSelectBattery={onSelectBattery}
+        heightClass="h-[380px]"
+        title="Fleet GPS Overview"
+      />
+
+      {/* Clean Fleet Inventory Preview */}
       <InventoryTable
         batteries={batteries}
         customers={customers}
@@ -159,7 +170,7 @@ export function OverviewPage({
         onAssignCustomer={onAssignCustomer}
         selectedBatteryId={selectedBatteryId}
         pageSize={8}
-        title="Fleet Battery Inventory"
+        title="Fleet Battery Inventory Preview"
         lastUpdatedIso={lastUpdatedIso}
       />
     </div>
