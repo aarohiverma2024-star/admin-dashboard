@@ -4,7 +4,6 @@ import {
   BatteryCharging,
   ChevronLeft,
   ChevronRight,
-  Cpu,
   FileText,
   LayoutDashboard,
   MapPin,
@@ -53,44 +52,41 @@ export function Sidebar({
   activeAlertCount,
 }: SidebarProps) {
   const renderNavContent = (isCompact: boolean) => (
-    <div className="flex flex-col h-full bg-[#0D1626] text-slate-300 select-none">
-      {/* Brand header */}
+    <div className="flex flex-col h-full bg-[#0B1220] text-slate-400 select-none">
+      {/* Compact Brand Header (52px) */}
       <div
-        className={`h-16 flex items-center border-b border-white/10 shrink-0 ${
-          isCompact ? 'justify-center px-2' : 'justify-between px-4'
+        className={`h-[52px] flex items-center border-b border-white/[0.06] shrink-0 ${
+          isCompact ? 'justify-center px-2' : 'justify-between px-3.5'
         }`}
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-lg bg-[#356AE6] flex items-center justify-center shrink-0 shadow-sm">
-            <Zap className="w-5 h-5 text-white" strokeWidth={2.2} />
+          <div className="w-7 h-7 rounded-md bg-[#356AE6] flex items-center justify-center shrink-0">
+            <Zap className="w-4 h-4 text-white" strokeWidth={2.2} />
           </div>
           {!isCompact && (
-            <div className="min-w-0">
-              <div className="text-sm font-semibold text-white tracking-tight truncate">
+            <div className="flex items-baseline gap-1.5 min-w-0">
+              <span className="text-[13.5px] font-semibold text-white tracking-tight truncate">
                 NMC Fleet
-              </div>
-              <div className="text-[11px] text-slate-400 truncate">
-                Battery Pack Admin
-              </div>
+              </span>
+              <span className="text-[10.5px] font-medium text-slate-500">Admin</span>
             </div>
           )}
         </div>
 
-        {/* Close on mobile */}
         {mobileOpen && (
           <button
             type="button"
             onClick={onCloseMobile}
-            className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10"
+            className="lg:hidden p-1 rounded-md text-slate-400 hover:text-white hover:bg-white/10"
             aria-label="Close navigation"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         )}
       </div>
 
-      {/* Navigation groups */}
-      <nav className="flex-1 overflow-y-auto py-4 px-2.5 space-y-5">
+      {/* Linear-style Navigation Sections */}
+      <nav className="flex-1 overflow-y-auto py-3 px-2 space-y-5">
         {(['core', 'operations', 'system'] as const).map((group) => {
           const items = NAV_ITEMS.filter((i) => i.section === group);
           const groupLabel =
@@ -103,11 +99,11 @@ export function Sidebar({
           return (
             <div key={group}>
               {!isCompact && (
-                <div className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                <div className="px-2.5 mb-1.5 text-[10px] font-medium uppercase tracking-[0.06em] text-slate-500">
                   {groupLabel}
                 </div>
               )}
-              <div className="space-y-1">
+              <div className="space-y-0.5">
                 {items.map((item) => {
                   const Icon = item.icon;
                   const isActive = activeRoute === item.id;
@@ -122,33 +118,41 @@ export function Sidebar({
                         onNavigate(item.id);
                         onCloseMobile();
                       }}
-                      className={`w-full flex items-center rounded-lg transition-colors relative ${
+                      className={`group w-full flex items-center rounded-md transition-colors relative cursor-pointer ${
                         isCompact
-                          ? 'justify-center p-2.5'
-                          : 'justify-between px-3 py-2.5'
+                          ? 'justify-center p-2'
+                          : 'justify-between px-2.5 py-[7px]'
                       } ${
                         isActive
-                          ? 'bg-[#356AE6] text-white font-medium shadow-xs'
-                          : 'text-slate-300 hover:bg-white/[0.07] hover:text-white'
+                          ? 'bg-white/[0.08] text-white font-medium'
+                          : 'text-slate-400 hover:bg-white/[0.04] hover:text-slate-200'
                       }`}
                     >
-                      <span className="flex items-center gap-3 min-w-0">
+                      {/* Restrained left accent bar on active item */}
+                      {isActive && (
+                        <span className="absolute left-0 top-1.5 bottom-1.5 w-[2px] rounded-r bg-[#356AE6]" />
+                      )}
+
+                      <span className="flex items-center gap-2.5 min-w-0">
                         <Icon
-                          className={`w-[18px] h-[18px] shrink-0 ${
-                            isActive ? 'text-white' : 'text-slate-400'
+                          className={`w-[15px] h-[15px] shrink-0 transition-colors ${
+                            isActive
+                              ? 'text-[#60A5FA]'
+                              : 'text-slate-500 group-hover:text-slate-300'
                           }`}
+                          strokeWidth={1.85}
                         />
                         {!isCompact && (
-                          <span className="text-[13.5px] truncate">{item.label}</span>
+                          <span className="text-[13px] truncate">{item.label}</span>
                         )}
                       </span>
 
                       {showBadge && !isCompact && (
                         <span
-                          className={`px-1.5 py-0.5 text-[11px] font-semibold rounded-full tabular-nums ${
+                          className={`px-1.5 py-0.2 text-[10.5px] font-medium rounded tabular-nums ${
                             isActive
-                              ? 'bg-white/20 text-white'
-                              : 'bg-red-500/20 text-red-300 border border-red-500/30'
+                              ? 'bg-red-500/20 text-red-300'
+                              : 'text-red-400/90 bg-red-500/10'
                           }`}
                         >
                           {activeAlertCount}
@@ -156,7 +160,7 @@ export function Sidebar({
                       )}
 
                       {showBadge && isCompact && (
-                        <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-[#0D1626]" />
+                        <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#EF4444]" />
                       )}
                     </button>
                   );
@@ -167,32 +171,30 @@ export function Sidebar({
         })}
       </nav>
 
-      {/* Footer: demo indicator & collapse toggle */}
-      <div className="p-3 border-t border-white/10 space-y-2 shrink-0">
+      {/* Quiet Footer */}
+      <div className="p-2 border-t border-white/[0.06] space-y-1 shrink-0">
         {!isCompact && (
-          <div className="px-2.5 py-2 rounded-lg bg-white/[0.04] border border-white/10">
-            <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-200">
-              <Cpu className="w-3.5 h-3.5 text-[#356AE6]" />
-              <span>Illustrative Demo Mode</span>
-            </div>
-            <p className="text-[11px] text-slate-400 mt-0.5 leading-snug">
-              Simulated Daly BMS &amp; GNSS data. No live hardware connected.
-            </p>
+          <div className="px-2.5 py-1.5 flex items-center justify-between text-[11px] text-slate-500">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-400/80" />
+              <span>Demo dataset</span>
+            </span>
+            <span className="font-mono text-[10px] text-slate-600">IST</span>
           </div>
         )}
 
         <button
           type="button"
           onClick={onToggleCollapse}
-          className="hidden lg:flex w-full items-center justify-center gap-2 py-2 px-2.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-white/[0.07] transition-colors"
+          className="hidden lg:flex w-full items-center justify-center gap-1.5 py-1.5 px-2 rounded-md text-[12px] text-slate-500 hover:text-slate-200 hover:bg-white/[0.04] transition-colors cursor-pointer"
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {isCompact ? (
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-3.5 h-3.5" />
           ) : (
             <>
-              <ChevronLeft className="w-4 h-4" />
-              <span>Collapse sidebar</span>
+              <ChevronLeft className="w-3.5 h-3.5" />
+              <span>Collapse</span>
             </>
           )}
         </button>
@@ -202,23 +204,21 @@ export function Sidebar({
 
   return (
     <>
-      {/* Desktop persistent sidebar */}
       <aside
-        className={`hidden lg:block shrink-0 h-screen sticky top-0 transition-[width] duration-200 ease-out border-r border-[#1B2A44] ${
-          collapsed ? 'w-[72px]' : 'w-[248px]'
+        className={`hidden lg:block shrink-0 h-screen sticky top-0 transition-[width] duration-200 ease-out border-r border-white/[0.06] ${
+          collapsed ? 'w-[60px]' : 'w-[228px]'
         }`}
       >
         {renderNavContent(collapsed)}
       </aside>
 
-      {/* Mobile/tablet slide-over drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-[#0D1626]/60 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[#0B1220]/60 backdrop-blur-[1px]"
             onClick={onCloseMobile}
           />
-          <aside className="relative w-[264px] max-w-[85vw] h-full z-10 shadow-xl">
+          <aside className="relative w-[240px] max-w-[82vw] h-full z-10 shadow-2xl">
             {renderNavContent(false)}
           </aside>
         </div>

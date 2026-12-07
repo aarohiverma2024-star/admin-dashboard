@@ -42,7 +42,7 @@ export function AppLayout({
   const activeAlertCount = alerts.filter((a) => !a.acknowledged).length;
 
   return (
-    <div className="min-h-screen flex bg-[#F5F7FA] text-[#172338]">
+    <div className="min-h-screen flex bg-[#F4F6FA] text-[#101B2D]">
       <Sidebar
         activeRoute={activeRoute}
         onNavigate={onNavigate}
@@ -69,7 +69,10 @@ export function AppLayout({
           onOpenAuthModal={onOpenAuthModal}
         />
 
-        <main className="flex-1 p-4 lg:p-6 max-w-[1600px] w-full mx-auto">
+        <main
+          key={activeRoute}
+          className="animate-page-in flex-1 px-4 py-5 lg:px-7 lg:py-6 max-w-[1560px] w-full mx-auto"
+        >
           {children}
         </main>
       </div>
