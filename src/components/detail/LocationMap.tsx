@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import L from 'leaflet';
-import { Crosshair, MapPin, Maximize2, Minimize2, Radio, Route } from 'lucide-react';
+import { Crosshair, MapPin, Maximize2, Minimize2, Minus, Plus, Radio } from 'lucide-react';
 import { BatteryPack } from '../../types/battery';
 import { formatDateTimeIST } from '../../utils/formatters';
 
@@ -10,123 +9,10 @@ interface LocationMapProps {
 
 export function LocationMap({ battery }: LocationMapProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const mapContainerRef = useRef<HTMLDivElement>(null);
-  const mapInstanceRef = useRef<L.Map | null>(null);
+  const [zoom, setZoom] = useState(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const { location } = battery;
-
-  useEffect(() => {
-    const container = mapContainerRef.current;
-    if (!container) return;
-
-    if (mapInstanceRef.current) {
-      mapInstanceRef.current.remove();
-      mapInstanceRef.current = null;
-    }
-
-    const map = L.map(container, {
-      center: [location.lat, location.lng],
-      zoom: 14,
-      zoomControl: true,
-      scrollWheelZoom: false,
-    });
-
-    const primary = L.tileLayer(
-      'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
-      {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        subdomains: 'abcd',
-        maxZoom: 19,
-      }
-    );
-
-    let fallbackAdded = false;
-    primary.on('tileerror', () => {
-      if (!fallbackAdded) {
-        fallbackAdded = true;
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          attribution: '&copy; OpenStreetMap contributors',
-          maxZoom: 19,
-        }).addTo(map);
-      }
-    });
-    primary.addTo(map);
-
-    if (location.lastTripRoute.length > 1) {
-      L.polyline(location.lastTripRoute, {
-        color: '#3B82F6',
-        weight: 3.5,
-        opacity: 0.85,
-        dashArray: '6, 6',
-      }).addTo(map);
-
-      const startPt = location.lastTripRoute[0];
-      L.circleMarker(startPt, {
-        radius: 6,
-        color: '#10B981',
-        fillColor: '#0B1220',
-        fillOpacity: 1,
-        weight: 3,
-      })
-        .bindPopup(`<strong>Trip Start (Illustrative)</strong><br/>${battery.id}`)
-        .addTo(map);
-    }
-
-    L.circle([location.lat, location.lng], {
-      radius: Math.max(40, location.accuracyMeters * 2),
-      color: '#3B82F6',
-      fillColor: '#3B82F6',
-      fillOpacity: 0.16,
-      weight: 1.5,
-    }).addTo(map);
-
-    const color = location.isLiveFix ? '#3B82F6' : '#64748B';
-    const beacon = L.divIcon({
-      className: '',
-      iconSize: [20, 20],
-      iconAnchor: [10, 10],
-      html: `<div class="nmc-gps-beacon" style="width:20px;height:20px;color:${color}">
-        ${location.isLiveFix ? `<span class="nmc-gps-beacon-ring" style="background:${color};opacity:0.45"></span>` : ''}
-        <span class="nmc-gps-beacon-core" style="width:12px;height:12px;background:${color}"></span>
-      </div>`,
-    });
-
-    L.marker([location.lat, location.lng], { icon: beacon })
-      .bindPopup(
-        `<div style="font-size:12px;line-height:1.45">
-          <strong>${battery.id}</strong> · ${location.isLiveFix ? 'Last Fix (Illustrative)' : 'Offline · Last Known'}<br/>
-          ${location.hubName}, ${location.city}<br/>
-          <span style="color:#94A3B8">Accuracy: ±${location.accuracyMeters} m</span>
-        </div>`
-      )
-      .addTo(map);
-
-    if (location.lastTripRoute.length > 1) {
-      map.fitBounds(L.latLngBounds(location.lastTripRoute), { padding: [36, 36], maxZoom: 15 });
-    }
-
-    const timer = window.setTimeout(() => map.invalidateSize(), 150);
-    mapInstanceRef.current = map;
-
-    return () => {
-      window.clearTimeout(timer);
-      map.remove();
-      mapInstanceRef.current = null;
-    };
-  }, [battery.id, location]);
-
-  const handleCenterOnBattery = () => {
-    mapInstanceRef.current?.flyTo([location.lat, location.lng], 15, { duration: 0.55 });
-  };
-
-  const handleFitRoute = () => {
-    if (!mapInstanceRef.current || location.lastTripRoute.length < 2) return;
-    mapInstanceRef.current.fitBounds(L.latLngBounds(location.lastTripRoute), {
-      padding: [36, 36],
-      maxZoom: 15,
-    });
-  };
 
   const toggleFullscreen = async () => {
     const el = wrapperRef.current;
@@ -140,13 +26,12 @@ export function LocationMap({ battery }: LocationMapProps) {
   };
 
   useEffect(() => {
-    const onFs = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
-      window.setTimeout(() => mapInstanceRef.current?.invalidateSize(), 120);
-    };
+    const onFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange', onFs);
     return () => document.removeEventListener('fullscreenchange', onFs);
   }, []);
+
+  const markerColor = location.isLiveFix ? '#356AE6' : '#64748B';
 
   return (
     <div
@@ -158,7 +43,9 @@ export function LocationMap({ battery }: LocationMapProps) {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2 flex-wrap">
           <MapPin className="w-4 h-4 text-[#356AE6]" />
-          <h4 className="text-[13.5px] font-semibold text-[#101B2D]">Location &amp; Last Trip Map</h4>
+          <h4 className="text-[13.5px] font-semibold text-[#101B2D]">
+            Location &amp; Last Trip Map
+          </h4>
           <span
             className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
               location.isLiveFix
@@ -166,26 +53,18 @@ export function LocationMap({ battery }: LocationMapProps) {
                 : 'bg-slate-100 text-slate-600'
             }`}
           >
-            {location.isLiveFix ? 'Last Fix (Illustrative)' : 'Offline · Last Known'}
+            {location.isLiveFix ? 'Last Fix (Prototype)' : 'Offline · Last Known'}
           </span>
         </div>
 
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={handleCenterOnBattery}
+            onClick={() => setZoom(1)}
             className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white hover:bg-[#F6F8FB] border border-[#E6EAF0] text-[11px] font-medium text-[#101B2D] cursor-pointer"
           >
             <Crosshair className="w-3 h-3" />
             Centre
-          </button>
-          <button
-            type="button"
-            onClick={handleFitRoute}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded bg-white hover:bg-[#F6F8FB] border border-[#E6EAF0] text-[11px] font-medium text-[#101B2D] cursor-pointer"
-          >
-            <Route className="w-3 h-3" />
-            Route
           </button>
           <button
             type="button"
@@ -198,14 +77,107 @@ export function LocationMap({ battery }: LocationMapProps) {
         </div>
       </div>
 
+      {/* Crisp Self-Contained Vector Street & Trip Route Map */}
       <div
-        className={`relative rounded-lg overflow-hidden border border-[#E6EAF0] bg-[#EEF2F7] ${
-          isFullscreen ? 'flex-1 min-h-[360px]' : 'h-[265px]'
+        className={`relative rounded-lg overflow-hidden border border-[#E6EAF0] bg-[#EEF3F9] ${
+          isFullscreen ? 'flex-1 min-h-[360px]' : 'h-[260px]'
         }`}
       >
-        <div ref={mapContainerRef} className="w-full h-full" />
+        <div
+          className="absolute inset-0 transition-transform duration-200"
+          style={{ transform: `scale(${zoom})`, transformOrigin: 'center center' }}
+        >
+          <svg
+            viewBox="0 0 800 360"
+            preserveAspectRatio="xMidYMid slice"
+            className="w-full h-full"
+          >
+            <rect width="800" height="360" fill="#F1F5FA" />
+            <path d="M60,40 Q140,25 170,80 Q130,130 65,115 Z" fill="#E2F2E8" />
+            <path d="M590,220 Q670,200 715,260 Q670,320 595,295 Z" fill="#E2F2E8" />
+            <path d="M560,45 Q640,30 680,85 Q630,135 555,110 Z" fill="#DCEBFA" />
+
+            <g stroke="#E3E9F2" strokeWidth="1.5" fill="none">
+              <path d="M0,90 L800,98" />
+              <path d="M0,185 L800,175" />
+              <path d="M0,275 L800,285" />
+              <path d="M160,0 L145,360" />
+              <path d="M340,0 L360,360" />
+              <path d="M520,0 L505,360" />
+              <path d="M680,0 L695,360" />
+            </g>
+
+            <g stroke="#FFFFFF" strokeWidth="6" strokeLinecap="round" fill="none">
+              <path d="M-10,295 C180,245 340,195 520,145 C640,115 720,80 810,55" />
+              <path d="M190,-10 C260,110 350,200 490,370" />
+            </g>
+            <g stroke="#D5DFEC" strokeWidth="1.2" fill="none">
+              <path d="M-10,295 C180,245 340,195 520,145 C640,115 720,80 810,55" />
+              <path d="M190,-10 C260,110 350,200 490,370" />
+            </g>
+
+            {/* Last Trip Polyline */}
+            <path
+              d="M 210 240 Q 315 215 390 175 T 505 152"
+              fill="none"
+              stroke="#356AE6"
+              strokeWidth="3.5"
+              strokeDasharray="7 6"
+              strokeLinecap="round"
+            />
+
+            {/* Trip Start Marker */}
+            <circle cx="210" cy="240" r="6.5" fill="#FFFFFF" stroke="#10B981" strokeWidth="3" />
+
+            {/* Accuracy Circle */}
+            <circle
+              cx="505"
+              cy="152"
+              r="42"
+              fill="rgba(53, 106, 230, 0.12)"
+              stroke="rgba(53, 106, 230, 0.45)"
+              strokeWidth="1.5"
+            />
+
+            {/* Current / Last-Known Position Marker */}
+            <circle cx="505" cy="152" r="8" fill={markerColor} stroke="#FFFFFF" strokeWidth="3" />
+          </svg>
+
+          {/* Clean Start / End Labels */}
+          <div
+            style={{ left: '26%', top: '74%' }}
+            className="pointer-events-none absolute -translate-x-1/2 px-1.5 py-0.5 rounded bg-white/95 border border-[#E6EAF0] text-[10px] font-medium text-[#101B2D] shadow-xs"
+          >
+            Trip Start
+          </div>
+          <div
+            style={{ left: '63%', top: '28%' }}
+            className="pointer-events-none absolute -translate-x-1/2 px-2 py-0.5 rounded bg-[#101B2D] text-white font-mono text-[10px] font-medium shadow-sm"
+          >
+            {battery.id} · {location.hubName}
+          </div>
+        </div>
+
+        {/* Zoom Controls */}
+        <div className="absolute top-2.5 right-2.5 z-10 flex flex-col bg-white border border-[#E6EAF0] rounded-lg shadow-xs overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.min(2, Number((z + 0.25).toFixed(2))))}
+            className="p-1.5 text-[#101B2D] hover:bg-[#F6F8FB] border-b border-[#EFF2F7] cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setZoom((z) => Math.max(0.85, Number((z - 0.25).toFixed(2))))}
+            className="p-1.5 text-[#101B2D] hover:bg-[#F6F8FB] cursor-pointer"
+          >
+            <Minus className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
 
+      {/* Metadata */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
         <div className="p-2.5 rounded-lg bg-[#F6F8FB] border border-[#EFF2F7]">
           <div className="text-[10.5px] text-[#8492A6]">Last Known Location</div>

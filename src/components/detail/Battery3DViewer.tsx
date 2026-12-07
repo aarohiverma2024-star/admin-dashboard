@@ -45,103 +45,62 @@ interface PartMeta {
 
 const PART_CATALOG: PartMeta[] = [
   {
-    id: 'top_cover',
-    name: 'CNC Top Cover & Live SOC Array',
-    category: 'Enclosure Assembly',
-    description:
-      'Sealed upper anodized lid featuring laser-etched pack identification, perimeter hex bolts, and a 10-segment live SOC telemetry lightbar.',
-    explodeOffset: [0, 1.45, 0],
-    labelAnchor: [0, 0.78, 0],
+    id: 'cell_array',
+    name: 'NMC Cell Stack',
+    category: 'Pack Core',
+    description: 'Primary battery pack energy core monitored via Daly BMS coulomb counting.',
+    explodeOffset: [0, 0.35, 0],
+    labelAnchor: [0, 0.15, 0],
     getContextNotes: (b, s) => [
+      { k: 'Battery SOC', v: `${b.soc}%` },
       { k: 'Pack Status', v: STATUS_META[s].label },
-      { k: 'Battery ID', v: b.id },
-      { k: 'Geometry', v: 'Illustrative Conceptual Shell' },
-    ],
-  },
-  {
-    id: 'main_enclosure',
-    name: 'Extruded Aluminum Chassis',
-    category: 'Structural Housing',
-    description:
-      'Ribbed industrial aluminum pack housing with reinforced corner bumpers designed to shield internal cell stacks from road shock.',
-    explodeOffset: [0, -0.4, 0],
-    labelAnchor: [-1.48, 0, 0.92],
-    getContextNotes: (b) => [
-      { k: 'Pack Temp (BMS)', v: `${b.packTempC.toFixed(1)} °C` },
-      { k: 'Nickname', v: b.nickname },
-      { k: 'CAD Slot', v: 'GLB / GLTF Loader Ready' },
-    ],
-  },
-  {
-    id: 'cooling_fins',
-    name: 'Thermal Heatsink Fins & Flanges',
-    category: 'Thermal & Mounting',
-    description:
-      'Extruded lateral heatsink channels paired with four slotted chassis mounting brackets for rigid EV frame installation.',
-    explodeOffset: [0, 0, 1.0],
-    labelAnchor: [1.65, -0.25, 0.95],
-    getContextNotes: (b) => [
-      { k: 'BMS Temperature', v: `${b.packTempC.toFixed(1)} °C` },
-      { k: 'Mounting', v: 'Illustrative 4-point flange' },
+      { k: 'Pack Temp', v: `${b.packTempC.toFixed(1)} °C` },
     ],
   },
   {
     id: 'hv_terminals',
-    name: 'HV+ / HV− Power Terminals',
-    category: 'High-Current Interface',
-    description:
-      'High-current insulated positive and negative terminal lugs with copper busbar studs where Daly BMS Terminal Voltage and Current are sensed.',
-    explodeOffset: [1.18, 0.45, 0],
-    labelAnchor: [1.45, 0.55, 0.42],
+    name: 'HV+ / HV− Terminals',
+    category: 'Power Interface',
+    description: 'Main high-current pack terminals where Daly BMS Terminal Voltage and Current are measured.',
+    explodeOffset: [1.15, 0.42, 0],
+    labelAnchor: [1.45, 0.55, 0.38],
     getContextNotes: (b) => [
-      { k: 'Terminal Voltage', v: `${formatVoltage(b.terminalVoltage)} (Daly BMS)` },
+      { k: 'Terminal Voltage', v: formatVoltage(b.terminalVoltage) },
       { k: 'Pack Current', v: formatCurrent(b.current) },
-      { k: 'Sign Convention', v: '+ Charging / − Discharging' },
     ],
   },
   {
     id: 'bms_connector',
-    name: 'Daly BMS Controller & Harness',
-    category: 'BMS Telemetry',
-    description:
-      'Internal Daly BMS PCB module and waterproof aviation telemetry harness reporting coulomb-counted SOC, terminal voltage, and fault flags.',
-    explodeOffset: [1.15, 0.25, -0.62],
-    labelAnchor: [1.35, 0.3, -0.55],
+    name: 'Daly BMS Controller',
+    category: 'BMS & Protection',
+    description: 'Daly BMS module reporting SOC, terminal voltage, current direction, and active fault codes.',
+    explodeOffset: [1.1, 0.2, -0.6],
+    labelAnchor: [1.35, 0.28, -0.55],
     getContextNotes: (b) => [
-      { k: 'BMS Firmware', v: b.dalyBmsFirmware },
-      { k: 'SOC (Coulomb)', v: `${b.soc}%` },
-      { k: 'Fault Code', v: b.faultCode ?? 'None active' },
+      { k: 'Firmware', v: b.dalyBmsFirmware },
+      { k: 'Active Fault', v: b.faultCode ?? 'None' },
     ],
   },
   {
     id: 'gnss_module',
-    name: 'GNSS & IoT SIM Antenna Pod',
-    category: 'Telematics & Tracking',
-    description:
-      'Low-profile telematics module housing the 1 Hz GNSS receiver (1-min reporting while awake) and cellular M2M SIM uplink.',
-    explodeOffset: [-1.05, 1.05, -0.38],
-    labelAnchor: [-1.1, 0.85, -0.35],
+    name: 'GNSS & SIM Module',
+    category: 'Tracking & Uplink',
+    description: 'Telematics unit handling 1-minute GNSS location fixes and cellular SIM connectivity.',
+    explodeOffset: [-1.0, 1.0, -0.35],
+    labelAnchor: [-1.05, 0.85, -0.35],
     getContextNotes: (b) => [
-      { k: 'Carrier (Sample)', v: b.sim.carrier },
-      { k: 'GNSS Accuracy', v: `±${b.location.accuracyMeters} m` },
-      { k: 'Reporting', v: 'Every 1 min while awake' },
-    ],
-  },
-  {
-    id: 'cell_array',
-    name: 'Conceptual NMC Cell Stack',
-    category: 'Internal Core (Illustrative)',
-    description:
-      'Conceptual series-parallel prismatic NMC module array with nickel busbar interconnects. Official internal CAD drawings pending.',
-    explodeOffset: [0, 0.35, 0],
-    labelAnchor: [0, 0.12, 0],
-    getContextNotes: (b) => [
-      { k: 'State of Charge', v: `${b.soc}% (recalibrated at rest)` },
-      { k: 'Accuracy Target', v: 'Pending client confirmation' },
-      { k: 'CAD Status', v: 'Conceptual — Illustrative only' },
+      { k: 'SIM Carrier', v: `${b.sim.carrier} (${b.sim.daysRemaining}d left)` },
+      { k: 'Last Location', v: `${b.location.city} (±${b.location.accuracyMeters} m)` },
     ],
   },
 ];
+
+// Structural parts that still separate smoothly in Exploded View without cluttering labels/inspector
+const SHELL_EXPLODE_OFFSETS: Record<string, [number, number, number]> = {
+  top_cover: [0, 1.38, 0],
+  main_enclosure: [0, -0.38, 0],
+  cooling_fins: [0, 0, 0.95],
+};
 
 const CAMERA_PRESETS: Record<CameraPreset, [number, number, number]> = {
   iso: [4.3, 2.75, 4.45],
@@ -708,7 +667,9 @@ export function Battery3DViewer({
       const hits = raycaster.intersectObjects(clickableMeshes, false);
       if (hits.length > 0) {
         const partId = hits[0].object.userData.partId as string | undefined;
-        if (partId) setSelectedPartId(partId);
+        if (partId && PART_CATALOG.some((p) => p.id === partId)) {
+          setSelectedPartId(partId);
+        }
       }
     };
 
@@ -776,6 +737,24 @@ export function Battery3DViewer({
         statusGlowLight.intensity = 1.1 + Math.sin(elapsed * 5.5) * 0.7;
       }
 
+      // Animate structural shell separation cleanly in Exploded View
+      for (const [shellId, offset] of Object.entries(SHELL_EXPLODE_OFFSETS)) {
+        const grp = partGroups.get(shellId);
+        if (!grp) continue;
+        grp.position.lerp(
+          tempVec.set(isExp ? offset[0] : 0, isExp ? offset[1] : 0, isExp ? offset[2] : 0),
+          0.1
+        );
+        const mats = partMats.get(shellId) ?? [];
+        const isOuterShell = shellId === 'main_enclosure' || shellId === 'top_cover';
+        for (const m of mats) {
+          m.wireframe = isTech && shellId === 'main_enclosure';
+          m.transparent = isTech && isOuterShell;
+          m.opacity = isTech && isOuterShell ? 0.25 : 1;
+        }
+      }
+
+      // Animate & highlight the 4 admin-useful modules
       for (const meta of PART_CATALOG) {
         const grp = partGroups.get(meta.id);
         if (!grp) continue;
@@ -787,12 +766,7 @@ export function Battery3DViewer({
 
         const mats = partMats.get(meta.id) ?? [];
         const isSelected = meta.id === activeId;
-        const isOuterShell = meta.id === 'main_enclosure' || meta.id === 'top_cover';
-
         for (const m of mats) {
-          m.wireframe = isTech && meta.id === 'main_enclosure';
-          m.transparent = isTech && isOuterShell;
-          m.opacity = isTech && isOuterShell ? 0.3 : 1;
           m.emissive.set(isSelected ? '#356AE6' : '#000000');
           m.emissiveIntensity = isSelected ? 0.45 : 0;
         }
